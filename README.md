@@ -1,0 +1,286 @@
+# Money Management Platform
+
+A responsive personal and collaborative finance-management web
+application supporting private Personal workspaces, two-person Duo
+workspaces, and multi-member Group workspaces.
+
+## Product scope
+
+- Personal finance tracking
+- Duo and Group pooled accounts
+- Shared expense splitting and settlements
+- Bank and in-hand cash balances
+- UPI/debit card payment-method metadata linked to bank accounts
+- Credit cards, loans, investments and liabilities
+- Budgets, savings goals and analytics
+- Manual transactions and CSV import
+- Near-real-time shared workspace updates
+- Role-based membership and secure invitations
+
+AI features are explicitly excluded. Bills and subscriptions are planned
+for a later phase.
+
+## Frozen financial definitions
+
+- Available balance = bank balances + in-hand cash.
+- Net worth = bank + cash + investment assets − liabilities.
+- UPI and debit cards are not independent money balances.
+- Currency is INR; store amounts in integer paise.
+- Credit card purchases create liabilities; bill payment is not a
+  second expense.
+
+## Technology
+
+Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase
+PostgreSQL/Auth/Realtime/Storage, Zod, React Hook Form, Recharts, Papa
+Parse, Vitest and Playwright.
+
+Installed versions: Next.js 16.4 (Turbopack, Cache Components), React 19.3,
+TypeScript 5 (strict), Tailwind CSS 4.3, shadcn/ui (Base UI primitives,
+`base-nova` style), Lucide, next-themes, Zod 4, `@supabase/ssr` +
+`@supabase/supabase-js`, Supabase CLI 3, Vitest 5, PGlite (database tests),
+Playwright 1.65. React Hook Form, Recharts and Papa Parse are added in the
+phases that first need them. See `docs/decisions/`.
+
+## Prerequisites
+
+- Node.js 22 LTS (`>=22.12`; see `.nvmrc`)
+- npm 10+ (the repository uses `package-lock.json`)
+- A **development** Supabase project (hosted), or Docker for a local stack.
+  Required to sign in from Phase 1 onward. Never use the production project
+  for development or tests.
+
+## Getting started
+
+```bash
+npm ci                          # install exact locked dependencies
+cp .env.example .env.local      # then fill in values (see below)
+npm run dev                     # http://localhost:3000 → /overview → /login
+```
+
+Without valid Supabase settings, every app route returns
+`503 Service is not configured`. It fails closed, and the response never
+contains configuration values.
+
+### Supabase setup (development project)
+
+1. Create a Supabase project for development. In `.env.local`, fill in:
+   - the project URL (`https://<ref>.supabase.co`, not the `/rest/v1`
+     endpoint)
+   - the anon or publishable key, and the service-role or secret key
+   - `SUPABASE_DB_URL`: the Session pooler URI, with your database password
+     filled in. Special characters in the password are encoded
+     automatically.
+2. Apply the migrations:
+   ```bash
+   npm run db:push -- --dry-run    # shows what would be applied
+   npm run db:push -- --yes        # applies supabase/migrations/* (dev only)
+   ```
+   `scripts/supabase-db.mjs` runs the Supabase CLI without exposing the
+   connection string in any output. With Docker you can use a local stack
+   instead (`npx supabase start`), which reads `supabase/config.toml`.
+3. In the dashboard, under **Authentication**:
+   - Enable **Confirm email**. Set the minimum password length to 10 and
+     require letters and digits.
+   - Set **Site URL** to your app URL, and add
+     `http://localhost:3000/auth/confirm` to the redirect URLs.
+   - Replace the **Confirm signup** and **Reset password** email templates
+     with `supabase/templates/confirmation.html` and `recovery.html`. They
+     use token-hash links, which work across devices.
+   - Configure a real SMTP provider before inviting anyone. The built-in
+     sender is heavily rate-limited.
+4. After any migration:
+   - regenerate the database types with `npm run db:types`
+   - verify with `npm run db:inspect` and `npm run test:db:remote` (see
+     below)
+
+`supabase/config.toml` applies only to a local stack. The hosted dashboard
+settings above mirror it.
+
+### Environment variables
+
+| Variable                        | Exposure         | Purpose                                          |
+| ------------------------------- | ---------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Browser + server | Supabase project URL                             |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server | Public anon key (all access goes through RLS)    |
+| `NEXT_PUBLIC_APP_URL`           | Browser + server | Canonical app URL, used in email links           |
+| `SUPABASE_SERVICE_ROLE_KEY`     | **Server only**  | Bypasses RLS. Used only by the auth rate limiter |
+
+Validation lives in `src/config/env.schema.ts` (Zod).
+
+- Variables are validated at request time, never during `next build`.
+- Validation errors name the variable but never print its value.
+- The server loader refuses to start if a secret-looking variable
+  (`*SERVICE_ROLE*`, `*SECRET*`, `*PRIVATE*`) uses the `NEXT_PUBLIC_` prefix.
+- `NEXT_PUBLIC_*` values are inlined at build time, so rebuild after changing
+  them.
+
+## Scripts
+
+| Command                    | What it does                                                |
+| -------------------------- | ----------------------------------------------------------- |
+| `npm run dev`              | Development server (Turbopack)                              |
+| `npm run build`            | Production build (includes TypeScript check)                |
+| `npm run start`            | Serve the production build                                  |
+| `npm run lint`             | ESLint (Next.js core-web-vitals + TypeScript rules)         |
+| `npm run typecheck`        | Generate route types, then `tsc --noEmit`                   |
+| `npm run format`           | Prettier write (with Tailwind class sorting)                |
+| `npm run format:check`     | Prettier check                                              |
+| `npm test`                 | All Vitest suites: unit and database security tests         |
+| `npm run test:unit`        | Unit tests only                                             |
+| `npm run test:db`          | Migrations and RLS/security tests in in-process PostgreSQL  |
+| `npm run test:watch`       | Vitest in watch mode                                        |
+| `npm run test:e2e:install` | Download the Playwright Chromium browser (once)             |
+| `npm run test:e2e`         | Builds into `.next-e2e/` and runs Playwright on port 3210   |
+| `npm run check`            | format:check, lint, typecheck, and all Vitest suites        |
+| `npm run db:push`          | Apply migrations to the dev database (`--dry-run`, `--yes`) |
+| `npm run db:types`         | Regenerate `src/types/database.ts` from the dev database    |
+| `npm run db:inspect`       | Read-only audit of RLS, grants, and functions on the dev DB |
+| `npm run test:db:remote`   | Security tests and API checks against the dev database      |
+| `npm run test:e2e:dev`     | Full E2E, including signed-in tests, on the dev project     |
+
+### Database security tests
+
+`npm run test:db` applies every migration to **PGlite**, an in-process
+PostgreSQL that needs no Docker or network. It first loads a minimal
+Supabase stand-in (`supabase/tests/supabase-shim.sql`) with the `auth`
+schema, the `anon`, `authenticated` and `service_role` roles, and
+Supabase's default grants. The tests then run the security matrix from
+`docs/SECURITY.md` §9 as the real API roles, with JWT claims.
+
+`npm run test:db:remote` runs the same suite against the **real dev
+database** (`SUPABASE_DB_URL`):
+
+- Each test file runs inside one transaction that is rolled back, so
+  nothing persists.
+- It also runs `supabase/tests/api.remote.test.ts`, which goes through
+  Supabase Auth and the REST API as two synthetic users
+  (`rls-api-a@example.test`, `rls-api-b@example.test`).
+- Those users are reused across runs. They cannot be deleted while they own
+  a Personal workspace, by design.
+
+`npm run db:inspect` prints RLS flags, API-role grants, function privileges,
+and policies. It fails if any of them is broader than intended.
+
+### E2E tests
+
+`npm run test:e2e` builds a separate bundle with placeholder Supabase
+settings, so it never touches `.next/` or any real project. Signed-out
+flows run in full: route protection, auth pages, validation, and
+fail-closed behaviour.
+
+`npm run test:e2e:dev` runs everything, including the signed-in tests,
+against the dev project and test user in `.env.local`:
+
+- The test user signs in once (`tests/e2e/auth.setup.ts`) and the session is
+  reused, which keeps the run under the app's own sign-in rate limit.
+- The sign-out test runs last, because signing out revokes the user's
+  sessions.
+- Concurrency is capped at 2 workers for remote runs.
+
+Never point migration, seed, or test commands at a production Supabase
+project.
+
+## Project structure
+
+```text
+src/
+  proxy.ts            Session refresh + optimistic route gating (not the auth boundary)
+  app/
+    (app)/            Signed-in app shell and routes (Settings is live; others are placeholders)
+    (auth)/           login, signup, forgot-password, reset-password
+    auth/confirm/     Email link handler (token hash or PKCE code)
+    layout.tsx        Root layout: fonts, theme provider, metadata
+    not-found.tsx global-error.tsx
+  components/
+    ui/               shadcn/ui primitives (generated; edit sparingly)
+    layout/           App shell, sidebar, header, user menu, workspace indicator
+    auth/ forms/ settings/ common/ dashboard/
+  config/             env schema and loaders, navigation, app constants
+  modules/
+    auth/             Server actions, session (requireUser), schemas, rate limiting
+    workspaces/       Workspace queries and membership authorization
+    …                 Other domain modules stay empty until their phase
+  lib/
+    supabase/         client.ts, server.ts, admin.ts (service role), proxy.ts
+    auth/             Safe redirects, route classification
+    permissions/      Role and capability model (pure functions)
+  types/database.ts   Supabase types (hand-written until generated)
+supabase/
+  migrations/         SQL migrations: the source of truth for schema and RLS
+  tests/              PGlite security tests and Supabase shim
+  templates/          Auth email templates
+  config.toml         Local Supabase stack configuration
+tests/
+  unit/               Vitest
+  e2e/                Playwright
+docs/
+  decisions/          Architecture decision records
+```
+
+### Authorization layers
+
+1. **`src/proxy.ts`** refreshes the session and redirects signed-out
+   visitors to `/login`. It is a convenience only, not a security boundary.
+2. **Server code** checks access before touching workspace data:
+   - `requireUser()` calls Supabase `getUser()`, which rejects revoked
+     sessions.
+   - `checkWorkspaceMembership()` / `requireWorkspaceMembership()` verify
+     membership. Non-members get "not found", so a workspace's existence is
+     not revealed.
+3. **PostgreSQL RLS and grants** are the final boundary. Clients can read
+   only their own profile and the workspaces where they are an active member.
+   They cannot write workspaces, memberships, or audit logs at all; those
+   writes happen only in trusted `SECURITY DEFINER` functions.
+
+### Supabase clients
+
+- `@/lib/supabase/client` is for Client Components. It uses the anon key, so
+  RLS applies.
+- `@/lib/supabase/server` is for Server Components, Server Actions, and Route
+  Handlers. It acts as the signed-in user via cookies, so RLS applies. Marked
+  `server-only`.
+- `@/lib/supabase/admin` is the service-role client and **bypasses RLS**:
+  - Marked `server-only`; ESLint blocks importing it from `src/components`
+    and `src/hooks`.
+  - Its only current use is the auth rate limiter.
+
+## Development status
+
+- **Phase 1 (identity and security)** is accepted.
+- **Phase 2 (accounts and ledger)** is accepted. The accounting model is in
+  ADR 0003.
+- **Phase 3 (personal transactions and dashboard)** is implemented, verified
+  on the dev project, and awaiting review. It covers:
+  - recording every event type from the UI (expense, income, transfer, card
+    payment, loans, investments)
+  - built-in and custom categories
+  - search, filters and pagination
+  - transaction detail with ledger lines, capped partial refunds, and
+    reversal
+  - the Personal dashboard: monthly cash flow, a 6-month chart, category
+    breakdown and recent activity
+
+  Details are in ADR 0004.
+
+Duo and Group workspaces arrive in Phase 4. See `docs/TASKS.md`.
+
+### Money handling
+
+- Amounts are integer paise (`bigint` in TypeScript, `BIGINT` in
+  PostgreSQL).
+- `src/lib/money/paise.ts` parses user input exactly and formats INR with
+  Indian grouping.
+- Balances come from the `account_balances` view as text. RPC arguments go
+  through `paiseToRpc`, which refuses values that could lose precision.
+
+## Documentation
+
+See `docs/` for product requirements, architecture, data model,
+security, financial rules, roadmap, and testing strategy.
+
+## Security
+
+Never commit `.env.local`, credentials, service-role keys, real bank
+exports, or real personal financial data. The application does not
+connect to banks or execute payments in its initial scope.

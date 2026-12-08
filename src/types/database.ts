@@ -1,0 +1,1034 @@
+/**
+ * Supabase database types — GENERATED. Do not edit by hand.
+ * Regenerate after applying migrations: `npm run db:types`.
+ * Types describe table shapes only; grants and RLS (supabase/migrations)
+ * still decide what each role may actually read or write.
+ */
+
+export type Json =
+  string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      accounts: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string;
+          credit_limit_paise: number | null;
+          id: string;
+          idempotency_key: string | null;
+          institution_label: string | null;
+          name: string;
+          status: Database["public"]["Enums"]["account_status"];
+          type: Database["public"]["Enums"]["account_type"];
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          credit_limit_paise?: number | null;
+          id?: string;
+          idempotency_key?: string | null;
+          institution_label?: string | null;
+          name: string;
+          status?: Database["public"]["Enums"]["account_status"];
+          type: Database["public"]["Enums"]["account_type"];
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          credit_limit_paise?: number | null;
+          id?: string;
+          idempotency_key?: string | null;
+          institution_label?: string | null;
+          name?: string;
+          status?: Database["public"]["Enums"]["account_status"];
+          type?: Database["public"]["Enums"]["account_type"];
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "accounts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      audit_logs: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          created_at: string;
+          entity_id: string | null;
+          entity_type: string;
+          id: number;
+          metadata: NonNullable<Json>;
+          workspace_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_type: string;
+          id?: never;
+          metadata?: NonNullable<Json>;
+          workspace_id?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_type?: string;
+          id?: never;
+          metadata?: NonNullable<Json>;
+          workspace_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      categories: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          kind: Database["public"]["Enums"]["category_kind"];
+          name: string;
+          parent_id: string | null;
+          slug: string | null;
+          status: Database["public"]["Enums"]["account_status"];
+          updated_at: string;
+          workspace_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind: Database["public"]["Enums"]["category_kind"];
+          name: string;
+          parent_id?: string | null;
+          slug?: string | null;
+          status?: Database["public"]["Enums"]["account_status"];
+          updated_at?: string;
+          workspace_id?: string | null;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind?: Database["public"]["Enums"]["category_kind"];
+          name?: string;
+          parent_id?: string | null;
+          slug?: string | null;
+          status?: Database["public"]["Enums"]["account_status"];
+          updated_at?: string;
+          workspace_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "categories_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "categories_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      journal_entries: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          description: string | null;
+          effective_date: string;
+          event_type: Database["public"]["Enums"]["journal_event_type"];
+          id: string;
+          idempotency_key: string;
+          payment_instrument_id: string | null;
+          reason: string | null;
+          refund_of: string | null;
+          reversal_of: string | null;
+          reversed_by: string | null;
+          status: Database["public"]["Enums"]["journal_status"];
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          description?: string | null;
+          effective_date: string;
+          event_type: Database["public"]["Enums"]["journal_event_type"];
+          id?: string;
+          idempotency_key: string;
+          payment_instrument_id?: string | null;
+          reason?: string | null;
+          refund_of?: string | null;
+          reversal_of?: string | null;
+          reversed_by?: string | null;
+          status?: Database["public"]["Enums"]["journal_status"];
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          description?: string | null;
+          effective_date?: string;
+          event_type?: Database["public"]["Enums"]["journal_event_type"];
+          id?: string;
+          idempotency_key?: string;
+          payment_instrument_id?: string | null;
+          reason?: string | null;
+          refund_of?: string | null;
+          reversal_of?: string | null;
+          reversed_by?: string | null;
+          status?: Database["public"]["Enums"]["journal_status"];
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "journal_entries_instrument_fkey";
+            columns: ["workspace_id", "payment_instrument_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_instruments";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_refund_of_fkey";
+            columns: ["workspace_id", "refund_of"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_refund_of_fkey";
+            columns: ["workspace_id", "refund_of"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversal_of_fkey";
+            columns: ["workspace_id", "reversal_of"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversal_of_fkey";
+            columns: ["workspace_id", "reversal_of"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversed_by_fkey";
+            columns: ["workspace_id", "reversed_by"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversed_by_fkey";
+            columns: ["workspace_id", "reversed_by"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ledger_entries: {
+        Row: {
+          account_id: string | null;
+          amount_paise: number;
+          category_id: string | null;
+          id: number;
+          journal_id: string;
+          line_no: number;
+          nominal: Database["public"]["Enums"]["ledger_nominal"] | null;
+          side: Database["public"]["Enums"]["ledger_side"];
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string | null;
+          amount_paise: number;
+          category_id?: string | null;
+          id?: never;
+          journal_id: string;
+          line_no: number;
+          nominal?: Database["public"]["Enums"]["ledger_nominal"] | null;
+          side: Database["public"]["Enums"]["ledger_side"];
+          workspace_id: string;
+        };
+        Update: {
+          account_id?: string | null;
+          amount_paise?: number;
+          category_id?: string | null;
+          id?: never;
+          journal_id?: string;
+          line_no?: number;
+          nominal?: Database["public"]["Enums"]["ledger_nominal"] | null;
+          side?: Database["public"]["Enums"]["ledger_side"];
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["workspace_id", "account_id"];
+          },
+          {
+            foreignKeyName: "ledger_entries_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "ledger_entries_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ledger_entries_journal_fkey";
+            columns: ["workspace_id", "journal_id"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "ledger_entries_journal_fkey";
+            columns: ["workspace_id", "journal_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      payment_instruments: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string;
+          id: string;
+          label: string;
+          last4: string | null;
+          linked_account_id: string;
+          status: Database["public"]["Enums"]["account_status"];
+          type: Database["public"]["Enums"]["instrument_type"];
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          label: string;
+          last4?: string | null;
+          linked_account_id: string;
+          status?: Database["public"]["Enums"]["account_status"];
+          type: Database["public"]["Enums"]["instrument_type"];
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          label?: string;
+          last4?: string | null;
+          linked_account_id?: string;
+          status?: Database["public"]["Enums"]["account_status"];
+          type?: Database["public"]["Enums"]["instrument_type"];
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_instruments_linked_account_fkey";
+            columns: ["workspace_id", "linked_account_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["workspace_id", "account_id"];
+          },
+          {
+            foreignKeyName: "payment_instruments_linked_account_fkey";
+            columns: ["workspace_id", "linked_account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "payment_instruments_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_path: string | null;
+          created_at: string;
+          display_name: string | null;
+          id: string;
+          preferences: NonNullable<Json>;
+          timezone: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          id: string;
+          preferences?: NonNullable<Json>;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          id?: string;
+          preferences?: NonNullable<Json>;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      workspace_members: {
+        Row: {
+          created_at: string;
+          id: string;
+          joined_at: string;
+          removed_at: string | null;
+          role: Database["public"]["Enums"]["workspace_role"];
+          status: Database["public"]["Enums"]["membership_status"];
+          updated_at: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          joined_at?: string;
+          removed_at?: string | null;
+          role: Database["public"]["Enums"]["workspace_role"];
+          status?: Database["public"]["Enums"]["membership_status"];
+          updated_at?: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          joined_at?: string;
+          removed_at?: string | null;
+          role?: Database["public"]["Enums"]["workspace_role"];
+          status?: Database["public"]["Enums"]["membership_status"];
+          updated_at?: string;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      workspaces: {
+        Row: {
+          closed_at: string | null;
+          created_at: string;
+          currency: string;
+          id: string;
+          name: string;
+          owner_id: string;
+          status: Database["public"]["Enums"]["workspace_status"];
+          type: Database["public"]["Enums"]["workspace_type"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          name: string;
+          owner_id: string;
+          status?: Database["public"]["Enums"]["workspace_status"];
+          type: Database["public"]["Enums"]["workspace_type"];
+          updated_at?: string;
+        };
+        Update: {
+          closed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          name?: string;
+          owner_id?: string;
+          status?: Database["public"]["Enums"]["workspace_status"];
+          type?: Database["public"]["Enums"]["workspace_type"];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      account_balances: {
+        Row: {
+          account_id: string;
+          balance_paise: string | null;
+          created_at: string;
+          credit_limit_paise: string | null;
+          institution_label: string | null;
+          name: string;
+          status: Database["public"]["Enums"]["account_status"];
+          type: Database["public"]["Enums"]["account_type"];
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "accounts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      transactions: {
+        Row: {
+          account_ids: string[] | null;
+          amount_paise: string | null;
+          category_id: string | null;
+          created_at: string;
+          created_by: string;
+          description: string | null;
+          effective_date: string;
+          event_type: Database["public"]["Enums"]["journal_event_type"];
+          id: string;
+          payment_instrument_id: string | null;
+          reason: string | null;
+          refund_of: string | null;
+          reversal_of: string | null;
+          reversed_by: string | null;
+          status: Database["public"]["Enums"]["journal_status"];
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "journal_entries_instrument_fkey";
+            columns: ["workspace_id", "payment_instrument_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_instruments";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_refund_of_fkey";
+            columns: ["workspace_id", "refund_of"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_refund_of_fkey";
+            columns: ["workspace_id", "refund_of"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversal_of_fkey";
+            columns: ["workspace_id", "reversal_of"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversal_of_fkey";
+            columns: ["workspace_id", "reversal_of"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversed_by_fkey";
+            columns: ["workspace_id", "reversed_by"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_reversed_by_fkey";
+            columns: ["workspace_id", "reversed_by"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Functions: {
+      archive_account: {
+        Args: { p_account_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      archive_category: {
+        Args: { p_category_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      archive_payment_instrument: {
+        Args: { p_instrument_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      cash_flow_by_month: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          expense_paise: string;
+          income_paise: string;
+          month: string;
+        }[];
+      };
+      consume_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number };
+        Returns: boolean;
+      };
+      create_account: {
+        Args: {
+          p_credit_limit_paise?: number;
+          p_idempotency_key: string;
+          p_institution_label?: string;
+          p_name: string;
+          p_opening_balance_paise: number;
+          p_opening_date: string;
+          p_type: Database["public"]["Enums"]["account_type"];
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      create_category: {
+        Args: {
+          p_kind: Database["public"]["Enums"]["category_kind"];
+          p_name: string;
+          p_parent_id?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      create_payment_instrument: {
+        Args: {
+          p_label: string;
+          p_last4?: string;
+          p_linked_account_id: string;
+          p_type: Database["public"]["Enums"]["instrument_type"];
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      ensure_personal_workspace: { Args: Record<PropertyKey, never>; Returns: string };
+      pay_credit_card: {
+        Args: {
+          p_amount_paise: number;
+          p_card_account_id: string;
+          p_description: string;
+          p_effective_date: string;
+          p_from_account_id: string;
+          p_idempotency_key: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      reconcile_account: {
+        Args: {
+          p_account_id: string;
+          p_actual_balance_paise: number;
+          p_effective_date: string;
+          p_idempotency_key: string;
+          p_reason: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_expense: {
+        Args: {
+          p_amount_paise: number;
+          p_category_id?: string;
+          p_description: string;
+          p_effective_date: string;
+          p_funding_account_id: string;
+          p_idempotency_key: string;
+          p_payment_instrument_id?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_income: {
+        Args: {
+          p_account_id: string;
+          p_amount_paise: number;
+          p_category_id?: string;
+          p_description: string;
+          p_effective_date: string;
+          p_idempotency_key: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_investment_purchase: {
+        Args: {
+          p_amount_paise: number;
+          p_description: string;
+          p_effective_date: string;
+          p_fees_paise: number;
+          p_from_account_id: string;
+          p_idempotency_key: string;
+          p_investment_account_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_investment_sale: {
+        Args: {
+          p_cost_basis_paise: number;
+          p_description: string;
+          p_effective_date: string;
+          p_idempotency_key: string;
+          p_investment_account_id: string;
+          p_proceeds_paise: number;
+          p_to_account_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_loan_disbursement: {
+        Args: {
+          p_amount_paise: number;
+          p_description: string;
+          p_effective_date: string;
+          p_idempotency_key: string;
+          p_loan_account_id: string;
+          p_to_account_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_loan_repayment: {
+        Args: {
+          p_description: string;
+          p_effective_date: string;
+          p_fees_paise: number;
+          p_from_account_id: string;
+          p_idempotency_key: string;
+          p_interest_paise: number;
+          p_loan_account_id: string;
+          p_principal_paise: number;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_refund: {
+        Args: {
+          p_amount_paise: number;
+          p_description: string;
+          p_effective_date: string;
+          p_idempotency_key: string;
+          p_original_journal_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_transfer: {
+        Args: {
+          p_amount_paise: number;
+          p_description: string;
+          p_effective_date: string;
+          p_from_account_id: string;
+          p_idempotency_key: string;
+          p_to_account_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      reverse_journal: {
+        Args: {
+          p_effective_date?: string;
+          p_idempotency_key: string;
+          p_journal_id: string;
+          p_reason: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      totals_by_category: {
+        Args: {
+          p_from: string;
+          p_kind?: Database["public"]["Enums"]["category_kind"];
+          p_to: string;
+          p_workspace_id: string;
+        };
+        Returns: {
+          amount_paise: string;
+          category_id: string;
+          category_name: string;
+          parent_id: string;
+        }[];
+      };
+    };
+    Enums: {
+      account_status: "active" | "archived";
+      account_type:
+        | "bank"
+        | "cash"
+        | "credit_card"
+        | "loan"
+        | "investment"
+        | "other_asset"
+        | "other_liability";
+      category_kind: "income" | "expense";
+      instrument_type: "upi" | "debit_card" | "other";
+      journal_event_type:
+        | "opening_balance"
+        | "income"
+        | "expense"
+        | "transfer"
+        | "credit_card_purchase"
+        | "credit_card_payment"
+        | "loan_disbursement"
+        | "loan_repayment"
+        | "investment_purchase"
+        | "investment_sale"
+        | "adjustment"
+        | "reversal"
+        | "refund";
+      journal_status: "posted" | "reversed";
+      ledger_nominal:
+        | "opening_balance_equity"
+        | "income"
+        | "expense"
+        | "adjustment"
+        | "investment_gain"
+        | "investment_loss";
+      ledger_side: "debit" | "credit";
+      membership_status: "active" | "removed";
+      workspace_role: "owner" | "admin" | "member";
+      workspace_status: "active" | "closed";
+      workspace_type: "personal" | "duo" | "group";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      account_status: ["active", "archived"],
+      account_type: [
+        "bank",
+        "cash",
+        "credit_card",
+        "loan",
+        "investment",
+        "other_asset",
+        "other_liability",
+      ],
+      category_kind: ["income", "expense"],
+      instrument_type: ["upi", "debit_card", "other"],
+      journal_event_type: [
+        "opening_balance",
+        "income",
+        "expense",
+        "transfer",
+        "credit_card_purchase",
+        "credit_card_payment",
+        "loan_disbursement",
+        "loan_repayment",
+        "investment_purchase",
+        "investment_sale",
+        "adjustment",
+        "reversal",
+        "refund",
+      ],
+      journal_status: ["posted", "reversed"],
+      ledger_nominal: [
+        "opening_balance_equity",
+        "income",
+        "expense",
+        "adjustment",
+        "investment_gain",
+        "investment_loss",
+      ],
+      ledger_side: ["debit", "credit"],
+      membership_status: ["active", "removed"],
+      workspace_role: ["owner", "admin", "member"],
+      workspace_status: ["active", "closed"],
+      workspace_type: ["personal", "duo", "group"],
+    },
+  },
+} as const;

@@ -1,0 +1,7 @@
+-- Local development seed data.
+--
+-- Intentionally empty in Phase 0: no tables exist yet. Schema arrives via
+-- migrations in supabase/migrations/ starting in Phase 1.
+--
+-- Never add real personal or financial data here. Use clearly synthetic
+-- fixtures only, and never run seeds against staging or production.

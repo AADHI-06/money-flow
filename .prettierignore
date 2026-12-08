@@ -1,0 +1,14 @@
+node_modules
+.next
+.next-e2e
+out
+build
+coverage
+playwright-report
+test-results
+package-lock.json
+next-env.d.ts
+# Frozen requirement documents are edited by hand only.
+docs/*.md
+CLAUDE.md
+AGENTS.md
