@@ -190,12 +190,13 @@ export class TestDb {
   async createUser(
     email: string,
     metadata: Record<string, unknown> = {},
+    { confirmed = true }: { confirmed?: boolean } = {},
   ): Promise<string> {
     const [row] = await this.rows<{ id: string }>(
       "postgres",
-      `insert into auth.users (id, email, raw_user_meta_data)
-       values (gen_random_uuid(), $1, $2) returning id`,
-      [email, JSON.stringify(metadata)],
+      `insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at)
+       values (gen_random_uuid(), $1, $2, case when $3 then now() end) returning id`,
+      [email, JSON.stringify(metadata), confirmed],
     );
     if (!row) throw new Error("user insert failed");
     return row.id;

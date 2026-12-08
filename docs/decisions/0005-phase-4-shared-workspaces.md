@@ -1,6 +1,6 @@
 # 0005: Phase 4 Duo and Group workspaces, invitations, pooled accounts, realtime
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, with Q1–Q3 answered as recommended)
 - **Date:** 2026-12-08
 - **Area:** workspace access, database, accounting, auth
 
@@ -314,7 +314,20 @@ tested locally.
 
 The current `/personal` dashboard and Personal flows are unchanged.
 
-## Open questions (need your decision)
+## Resolved questions
+
+Approved on 2026-12-08:
+
+- **Q1: (a).** Inviters copy the link and share it themselves. Email
+  invitations are bound to the address.
+- **Q2: (a).** Only the contributor can reverse a contribution that came
+  from their Personal account.
+- **Q3: (a).** A workspace can be closed with non-zero balances. It becomes
+  read-only, and the UI warns first.
+
+The original options are kept below for the record.
+
+### Options as proposed
 
 - **Q1. How invitation emails are delivered.** Supabase Auth only sends
   its own auth emails; it cannot send an arbitrary invitation email to an

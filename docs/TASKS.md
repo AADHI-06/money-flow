@@ -76,8 +76,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Handover audit (2026-12-08, `docs/PROJECT_HANDOVER_AUDIT.md`). Fixed
     idempotency-key reuse in `reverse_journal`/`record_refund`
     (`20261208090000_idempotency_target_checks.sql`, applied to dev).
--   [ ] Phase 4: Duo and Group (ADR 0005, **Proposed**; waiting for
-    approval and answers to Q1–Q3 before any code):
+-   [ ] Phase 4: Duo and Group (ADR 0005, accepted 2026-12-08):
     1. [ ] Migration: enum values (`contribution`, `member_contribution`,
        `contribution_to_shared`).
     2. [ ] Migration and PGlite tests: `create_shared_workspace`,

@@ -22,4 +22,4 @@ summarised in `docs/DECISIONS.md`.
 | [0002](0002-phase-1-identity-and-security.md)      | Phase 1 identity, access model, security testing      | Accepted |
 | [0003](0003-phase-2-accounts-and-ledger.md)        | Phase 2 accounts, payment instruments, ledger         | Accepted |
 | [0004](0004-phase-3-transactions-and-dashboard.md) | Phase 3 categories, refunds, transactions, dashboard  | Accepted |
-| [0005](0005-phase-4-shared-workspaces.md)          | Phase 4 shared workspaces, invitations, contributions | Proposed |
+| [0005](0005-phase-4-shared-workspaces.md)          | Phase 4 shared workspaces, invitations, contributions | Accepted |
