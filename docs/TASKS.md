@@ -121,7 +121,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     1. [x] Split allocation in TypeScript (`src/lib/money/splits.ts`) with a
        shared fixture (`tests/fixtures/split-allocation.json`) and
        property tests.
-    2. [x] Migrations (local only, not applied to dev yet):
+    2. [x] Migrations:
        `20261208110000_split_enums.sql`,
        `20261208110100_splits_and_settlements.sql` (`expense_splits`,
        `split_participants`, `settlements`, `private.allocate_split`,
@@ -132,12 +132,13 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     3. [x] PGlite tests (`supabase/tests/splits.test.ts`): fixture parity,
        authorization, idempotency, immutability, balance invariants,
        settlements, corrections, privacy, realtime.
-    4. [ ] Apply the migrations to dev (needs your approval) and run
-       `test:db:remote`.
-    5. [ ] App layer: "Paid by" and split editor on shared Add transaction,
-       `/spaces/[id]/balances` with settle up and history, dashboard
-       balances card and "your share", transaction detail breakdown,
-       Personal labels, close-space warning.
+    4. [x] Migrations applied to dev with approval (2026-12-08);
+       `test:db:remote` and `db:inspect` checked.
+    5. [x] App layer: `/spaces/[id]/splits/new` (split editor with live
+       preview), `/spaces/[id]/balances` (balances, settle up, history,
+       link and reverse), dashboard split card with "your share this
+       month", split breakdown and split reversal on the transaction
+       detail, Personal labels, close and leave warnings.
     6. [ ] E2E and acceptance.
 -   [x] Realtime shared updates (Phase 4).
 -   [ ] Budgets and savings.

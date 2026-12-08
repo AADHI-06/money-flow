@@ -300,7 +300,14 @@ export function RenameSpaceForm({ name }: { name: string }) {
   );
 }
 
-export function CloseSpaceForm({ hasBalances }: { hasBalances: boolean }) {
+export function CloseSpaceForm({
+  hasBalances,
+  owed = [],
+}: {
+  hasBalances: boolean;
+  /** Unsettled member balances, as sentences ("Asha owes Ravi ₹450"). */
+  owed?: string[];
+}) {
   const [state, formAction, pending] = useActionState(closeSpaceAction, IDLE);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   return (
@@ -312,6 +319,19 @@ export function CloseSpaceForm({ hasBalances }: { hasBalances: boolean }) {
           Some shared accounts still have a balance. Closing keeps them as they are;
           settle them outside the app or record the movements first.
         </p>
+      ) : null}
+      {owed.length > 0 ? (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+          <p>
+            Members haven&apos;t settled up. After closing, no settlements can be
+            recorded:
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {owed.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       <FormField
         label="Type close to confirm"
@@ -328,7 +348,14 @@ export function CloseSpaceForm({ hasBalances }: { hasBalances: boolean }) {
   );
 }
 
-export function LeaveSpaceForm({ name }: { name: string }) {
+export function LeaveSpaceForm({
+  name,
+  balanceNote,
+}: {
+  name: string;
+  /** e.g. "You owe ₹300 from split expenses." */
+  balanceNote?: string;
+}) {
   const [state, formAction, pending] = useActionState(leaveSpaceAction, IDLE);
   const [confirming, setConfirming] = useState(false);
   return (
@@ -339,6 +366,9 @@ export function LeaveSpaceForm({ name }: { name: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">
             You lose access to {name}. Entries you recorded stay, attributed to you.
+            {balanceNote
+              ? ` ${balanceNote} Your balance stays, and others can still record settlements with you, but you won't see it.`
+              : ""}
           </span>
           <Button type="submit" variant="destructive" disabled={pending}>
             {pending ? "Leaving…" : "Leave"}

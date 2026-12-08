@@ -4,9 +4,9 @@ import { type Paise, parseRupees } from "@/lib/money/paise";
 
 import { ENTRY_TYPES, type EntryType, EVENT_TYPES } from "./model";
 
-const uuid = (message: string) => z.uuid({ error: message });
+export const uuid = (message: string) => z.uuid({ error: message });
 
-const optionalUuid = z
+export const optionalUuid = z
   .string()
   .trim()
   .transform((v) => (v.length === 0 ? null : v))
@@ -21,7 +21,7 @@ function isoDate(value: string): boolean {
   return value >= "1900-01-01" && d <= max;
 }
 
-const amount = (label: string, options: { allowZero?: boolean } = {}) =>
+export const amount = (label: string, options: { allowZero?: boolean } = {}) =>
   z.string().transform((value, ctx): Paise => {
     const trimmed = value.trim();
     if (options.allowZero && trimmed === "") return 0n;
@@ -33,7 +33,7 @@ const amount = (label: string, options: { allowZero?: boolean } = {}) =>
     return parsed.paise;
   });
 
-const common = {
+export const common = {
   date: z.string().refine(isoDate, "Enter a valid date."),
   description: z
     .string()

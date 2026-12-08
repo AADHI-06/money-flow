@@ -311,6 +311,28 @@ The options as proposed are kept below for the record.
     proportion, using the same largest-remainder rule, and would add a
     linked Personal refund journal.
 
+## Implementation notes
+
+- **Split expenses have their own page**, `/spaces/[id]/splits/new`,
+  linked from the shared dashboard, transactions page and "Add
+  transaction", instead of a "Paid by" choice inside the general form.
+  The general form stays for pool-funded entries (Q1), and the split
+  editor needs the space's member list, which Personal entry does not.
+- **Settlement idempotency:** the Personal side uses the key
+  `sl:<client key>` in the caller's Personal workspace.
+  `reverse_settlement` is idempotent: repeating it after success is a
+  no-op.
+- **A counterparty's linked Personal side** stays theirs. After a
+  settlement is reversed, they reverse their own side with the ordinary
+  reversal in their Personal workspace (allowed for `settlement`
+  journals).
+- **Concurrency:** `record_settlement` locks the workspace row, so two
+  settlements cannot both pass the amount-owed check.
+- **Category** on a split expense is optional, like any expense.
+- **Database inspection** (`npm run db:inspect`) counts leftover shared
+  spaces only when a synthetic `@example.test` user owns them. E2E spaces
+  named "E2E …" are kept as history on purpose.
+
 ## Alternatives considered
 
 - **Posting allocations as ledger lines** (a member-receivable per

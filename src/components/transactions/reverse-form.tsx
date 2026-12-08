@@ -8,19 +8,27 @@ import { FormMessage } from "@/components/forms/form-message";
 import { Button } from "@/components/ui/button";
 import { ScopeField } from "@/components/workspaces/scope-context";
 import { IDLE } from "@/modules/auth/form-state";
+import { reverseSplitExpenseAction } from "@/modules/splits/actions";
 import { reverseAction, reverseContributionAction } from "@/modules/transactions/actions";
 
 /** Reversal requires an explicit second step and a reason (high-impact action). */
 export function ReverseForm({
   journalId,
   contribution = false,
+  split = false,
 }: {
   journalId: string;
   /** Contributions reverse through reverse_contribution (both sides at once). */
   contribution?: boolean;
+  /** Split expenses reverse through reverse_split_expense (ADR 0006). */
+  split?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
-    contribution ? reverseContributionAction : reverseAction,
+    split
+      ? reverseSplitExpenseAction
+      : contribution
+        ? reverseContributionAction
+        : reverseAction,
     IDLE,
   );
   const { onSubmit, fieldName } = useIdempotencyKey();
@@ -51,10 +59,11 @@ export function ReverseForm({
       <p className="text-sm text-muted-foreground">
         This posts an equal and opposite entry. The original stays in the history, marked
         as reversed.
-        {contribution
+        {contribution || split
           ? " If it came from a personal account, that side is reversed too."
-          : ""}{" "}
-        This cannot be undone.
+          : ""}
+        {split ? " The split is cancelled, so everyone's balance goes back." : ""} This
+        cannot be undone.
       </p>
       <FormField
         label="Reason"

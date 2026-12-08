@@ -26,9 +26,11 @@ import {
   TransferOwnershipForm,
 } from "@/components/workspaces/space-forms";
 import { getRoute } from "@/config/navigation";
+import { formatPaise } from "@/lib/money/paise";
 import { assignableRoles, can } from "@/lib/permissions/roles";
 import { listAccounts } from "@/modules/accounts/queries";
 import { requireUser } from "@/modules/auth/session";
+import { memberBalances, pairwiseBalances } from "@/modules/splits/queries";
 import { loadLedgerContext } from "@/modules/transactions/context";
 import { revokeInvitationAction, removeMemberAction } from "@/modules/workspaces/actions";
 import {
@@ -283,11 +285,30 @@ export async function SettingsScreen({
   scope: WorkspaceScope;
   flags: SearchParams;
 }) {
-  const [members, accounts] = await Promise.all([
+  const [members, accounts, pairs, nets] = await Promise.all([
     getMemberDirectory(scope.id),
     listAccounts(scope.id),
+    pairwiseBalances(scope.id),
+    memberBalances(scope.id),
   ]);
   const user = await requireUser();
+  const name = (id: string) =>
+    id === user.id
+      ? "You"
+      : (members.find((m) => m.userId === id)?.displayName ?? "A former member");
+  const owed = pairs.map(
+    (p) =>
+      `${name(p.debtorId)} ${p.debtorId === user.id ? "owe" : "owes"} ${
+        p.creditorId === user.id ? "you" : name(p.creditorId)
+      } ${formatPaise(p.amountPaise)}`,
+  );
+  const myNet = nets.find((n) => n.memberId === user.id)?.netPaise ?? 0n;
+  const balanceNote =
+    myNet > 0n
+      ? `You are owed ${formatPaise(myNet)} from split expenses.`
+      : myNet < 0n
+        ? `You owe ${formatPaise(-myNet)} from split expenses.`
+        : undefined;
   const owner = scope.role === "owner";
   const candidates = members
     .filter((m) => m.status === "active" && m.userId !== user.id)
@@ -344,7 +365,7 @@ export async function SettingsScreen({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <LeaveSpaceForm name={scope.name} />
+              <LeaveSpaceForm name={scope.name} balanceNote={balanceNote} />
             </CardContent>
           </Card>
         ) : null}
@@ -359,7 +380,7 @@ export async function SettingsScreen({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <CloseSpaceForm hasBalances={hasBalances} />
+              <CloseSpaceForm hasBalances={hasBalances} owed={owed} />
             </CardContent>
           </Card>
         ) : null}

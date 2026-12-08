@@ -87,6 +87,14 @@ export async function TransactionsScreen({
                 Add contribution
               </Link>
             ) : null}
+            {shared ? (
+              <Link
+                href={scopePath(scope, "/splits/new")}
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Split an expense
+              </Link>
+            ) : null}
             <Link
               href={scopePath(scope, "/transactions/new")}
               className={buttonVariants({ size: "lg" })}
@@ -190,6 +198,18 @@ export async function NewTransactionScreen({
         title="Add transaction"
         description="Every entry is recorded as a balanced ledger entry. Corrections are made by reversal, never by editing."
       />
+      {scope.type !== "personal" ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Paid for it yourself rather than from a shared account?{" "}
+          <Link
+            href={scopePath(scope, "/splits/new")}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Split an expense
+          </Link>{" "}
+          instead.
+        </p>
+      ) : null}
       <Card>
         <CardContent>
           <TransactionForm

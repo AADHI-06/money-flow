@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { allocateSplit, type SplitInput, type SplitMethod } from "@/lib/money/splits";
+import {
+  allocateSplit,
+  formatPercent,
+  parsePercent,
+  type SplitInput,
+  type SplitMethod,
+} from "@/lib/money/splits";
+
+import { parseParticipants } from "@/modules/splits/schemas";
 
 import fixture from "../fixtures/split-allocation.json";
 
@@ -121,4 +129,108 @@ describe("allocateSplit: properties over random inputs", () => {
       }
     });
   }
+});
+
+describe("parsePercent / formatPercent", () => {
+  it.each([
+    ["33.33", 3333n],
+    ["50", 5000n],
+    ["12.5", 1250n],
+    ["100", 10000n],
+    ["0.01%", 1n],
+  ])("%s → %s basis points", (input, expected) => {
+    expect(parsePercent(input)).toBe(expected);
+  });
+  it.each(["", "abc", "1.234", "-5", "1e2", "1000"])("rejects %j", (input) => {
+    expect(parsePercent(input)).toBeNull();
+  });
+  it("formats", () => {
+    expect(formatPercent(3333n)).toBe("33.33%");
+    expect(formatPercent(5000n)).toBe("50%");
+    expect(formatPercent(1250n)).toBe("12.50%");
+  });
+});
+
+describe("parseParticipants (form input)", () => {
+  const a = "10000000-0000-4000-8000-000000000001";
+  const b = "20000000-0000-4000-8000-000000000002";
+  const form = (entries: [string, string][]) => {
+    const fd = new FormData();
+    for (const [k, v] of entries) fd.append(k, v);
+    return fd;
+  };
+
+  it("parses percentages typed by the user into basis points", () => {
+    const result = parseParticipants(
+      form([
+        ["participant", a],
+        ["participant", b],
+        [`value_${a}`, "33.33"],
+        [`value_${b}`, "66.67"],
+      ]),
+      "percentage",
+      100_00n,
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.rpc).toEqual([
+      { member_id: a, value: "3333" },
+      { member_id: b, value: "6667" },
+    ]);
+    expect(result.shares.map((s) => s.sharePaise)).toEqual([33_33n, 66_67n]);
+  });
+
+  it("parses exact rupee amounts into paise", () => {
+    const result = parseParticipants(
+      form([
+        ["participant", a],
+        ["participant", b],
+        [`value_${a}`, "1,000.50"],
+        [`value_${b}`, "99.50"],
+      ]),
+      "exact",
+      1_100_00n,
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.rpc).toEqual([
+      { member_id: a, value: "100050" },
+      { member_id: b, value: "9950" },
+    ]);
+  });
+
+  it("ignores values for unticked people and dedupes ticks", () => {
+    const result = parseParticipants(
+      form([
+        ["participant", a],
+        ["participant", a],
+        [`value_${b}`, "abc"],
+      ]),
+      "equal",
+      5n,
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.rpc).toEqual([{ member_id: a }]);
+  });
+
+  it.each([
+    ["nobody ticked", [], "equal", /Choose who shares/],
+    ["a bad id", [["participant", "not-a-uuid"]], "equal", /Invalid selection/],
+    ["a missing weight", [["participant", a]], "weights", /whole-number share/],
+    [
+      "percentages not adding up",
+      [
+        ["participant", a],
+        [`value_${a}`, "50"],
+      ],
+      "percentage",
+      /add up to 100%/,
+    ],
+  ] as const)("refuses %s", (_name, entries, method, message) => {
+    const result = parseParticipants(
+      form(entries as unknown as [string, string][]),
+      method,
+      1_000n,
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(message);
+  });
 });

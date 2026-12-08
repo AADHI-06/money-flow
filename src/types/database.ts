@@ -165,6 +165,68 @@ export type Database = {
           },
         ];
       };
+      expense_splits: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          id: string;
+          journal_id: string;
+          method: Database["public"]["Enums"]["split_method"];
+          payer_id: string;
+          status: Database["public"]["Enums"]["split_status"];
+          total_paise: number;
+          voided_at: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          journal_id: string;
+          method: Database["public"]["Enums"]["split_method"];
+          payer_id: string;
+          status?: Database["public"]["Enums"]["split_status"];
+          total_paise: number;
+          voided_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          journal_id?: string;
+          method?: Database["public"]["Enums"]["split_method"];
+          payer_id?: string;
+          status?: Database["public"]["Enums"]["split_status"];
+          total_paise?: number;
+          voided_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_splits_journal_fkey";
+            columns: ["workspace_id", "journal_id"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_splits_journal_fkey";
+            columns: ["workspace_id", "journal_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_splits_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       invitations: {
         Row: {
           accepted_at: string | null;
@@ -232,6 +294,7 @@ export type Database = {
           id: string;
           idempotency_key: string;
           linked_journal_id: string | null;
+          linked_settlement_id: string | null;
           payment_instrument_id: string | null;
           reason: string | null;
           refund_of: string | null;
@@ -250,6 +313,7 @@ export type Database = {
           id?: string;
           idempotency_key: string;
           linked_journal_id?: string | null;
+          linked_settlement_id?: string | null;
           payment_instrument_id?: string | null;
           reason?: string | null;
           refund_of?: string | null;
@@ -267,6 +331,7 @@ export type Database = {
           id?: string;
           idempotency_key?: string;
           linked_journal_id?: string | null;
+          linked_settlement_id?: string | null;
           payment_instrument_id?: string | null;
           reason?: string | null;
           refund_of?: string | null;
@@ -295,6 +360,13 @@ export type Database = {
             columns: ["linked_journal_id"];
             isOneToOne: false;
             referencedRelation: "transactions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "journal_entries_linked_settlement_id_fkey";
+            columns: ["linked_settlement_id"];
+            isOneToOne: false;
+            referencedRelation: "settlements";
             referencedColumns: ["id"];
           },
           {
@@ -519,6 +591,102 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      settlements: {
+        Row: {
+          amount_paise: number;
+          created_at: string;
+          created_by: string;
+          effective_date: string;
+          from_id: string;
+          id: string;
+          idempotency_key: string;
+          note: string | null;
+          reason: string | null;
+          reversed_at: string | null;
+          reversed_by: string | null;
+          status: Database["public"]["Enums"]["settlement_status"];
+          to_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise: number;
+          created_at?: string;
+          created_by: string;
+          effective_date: string;
+          from_id: string;
+          id?: string;
+          idempotency_key: string;
+          note?: string | null;
+          reason?: string | null;
+          reversed_at?: string | null;
+          reversed_by?: string | null;
+          status?: Database["public"]["Enums"]["settlement_status"];
+          to_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          amount_paise?: number;
+          created_at?: string;
+          created_by?: string;
+          effective_date?: string;
+          from_id?: string;
+          id?: string;
+          idempotency_key?: string;
+          note?: string | null;
+          reason?: string | null;
+          reversed_at?: string | null;
+          reversed_by?: string | null;
+          status?: Database["public"]["Enums"]["settlement_status"];
+          to_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "settlements_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      split_participants: {
+        Row: {
+          input_value: number | null;
+          member_id: string;
+          position: number;
+          share_paise: number;
+          split_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          input_value?: number | null;
+          member_id: string;
+          position: number;
+          share_paise: number;
+          split_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          input_value?: number | null;
+          member_id?: string;
+          position?: number;
+          share_paise?: number;
+          split_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "split_participants_split_fkey";
+            columns: ["workspace_id", "split_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_splits";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
       };
       workspace_members: {
         Row: {
@@ -807,6 +975,34 @@ export type Database = {
       decline_invitation: { Args: { p_token: string }; Returns: undefined };
       ensure_personal_workspace: { Args: Record<PropertyKey, never>; Returns: string };
       leave_workspace: { Args: { p_workspace_id: string }; Returns: undefined };
+      link_settlement_account: {
+        Args: {
+          p_account_id: string;
+          p_idempotency_key: string;
+          p_settlement_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      member_balances: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          member_id: string;
+          net_paise: string;
+          paid_paise: string;
+          settled_in_paise: string;
+          settled_out_paise: string;
+          share_paise: string;
+        }[];
+      };
+      pairwise_balances: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          amount_paise: string;
+          creditor_id: string;
+          debtor_id: string;
+        }[];
+      };
       pay_credit_card: {
         Args: {
           p_amount_paise: number;
@@ -944,6 +1140,34 @@ export type Database = {
         };
         Returns: string;
       };
+      record_settlement: {
+        Args: {
+          p_amount_paise: number;
+          p_effective_date: string;
+          p_from_id: string;
+          p_idempotency_key: string;
+          p_note: string;
+          p_personal_account_id?: string;
+          p_to_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_split_expense: {
+        Args: {
+          p_amount_paise: number;
+          p_category_id: string;
+          p_description: string;
+          p_effective_date: string;
+          p_idempotency_key: string;
+          p_method: Database["public"]["Enums"]["split_method"];
+          p_participants: Json;
+          p_payer_id: string;
+          p_source_account_id?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
       record_transfer: {
         Args: {
           p_amount_paise: number;
@@ -979,6 +1203,20 @@ export type Database = {
         Returns: string;
       };
       reverse_journal: {
+        Args: {
+          p_effective_date?: string;
+          p_idempotency_key: string;
+          p_journal_id: string;
+          p_reason: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      reverse_settlement: {
+        Args: { p_reason: string; p_settlement_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      reverse_split_expense: {
         Args: {
           p_effective_date?: string;
           p_idempotency_key: string;
@@ -1049,7 +1287,9 @@ export type Database = {
         | "adjustment"
         | "reversal"
         | "refund"
-        | "contribution";
+        | "contribution"
+        | "expense_for_shared"
+        | "settlement";
       journal_status: "posted" | "reversed";
       ledger_nominal:
         | "opening_balance_equity"
@@ -1059,9 +1299,14 @@ export type Database = {
         | "investment_gain"
         | "investment_loss"
         | "member_contribution"
-        | "contribution_to_shared";
+        | "contribution_to_shared"
+        | "member_paid"
+        | "shared_balance";
       ledger_side: "debit" | "credit";
       membership_status: "active" | "removed";
+      settlement_status: "posted" | "reversed";
+      split_method: "equal" | "exact" | "percentage" | "weights";
+      split_status: "active" | "void";
       workspace_role: "owner" | "admin" | "member";
       workspace_status: "active" | "closed";
       workspace_type: "personal" | "duo" | "group";
@@ -1205,6 +1450,8 @@ export const Constants = {
         "reversal",
         "refund",
         "contribution",
+        "expense_for_shared",
+        "settlement",
       ],
       journal_status: ["posted", "reversed"],
       ledger_nominal: [
@@ -1216,9 +1463,14 @@ export const Constants = {
         "investment_loss",
         "member_contribution",
         "contribution_to_shared",
+        "member_paid",
+        "shared_balance",
       ],
       ledger_side: ["debit", "credit"],
       membership_status: ["active", "removed"],
+      settlement_status: ["posted", "reversed"],
+      split_method: ["equal", "exact", "percentage", "weights"],
+      split_status: ["active", "void"],
       workspace_role: ["owner", "admin", "member"],
       workspace_status: ["active", "closed"],
       workspace_type: ["personal", "duo", "group"],

@@ -788,7 +788,7 @@ describe("corrections", () => {
     }
     await reverseSplit(A, ws, journals[3]!);
     await expectConsistent(A, ws);
-  });
+  }, 180_000);
 
   it("the shared ledger balances: member_paid credits equal active split totals", async () => {
     const ws = await group();

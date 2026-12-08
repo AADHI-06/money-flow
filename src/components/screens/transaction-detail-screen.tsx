@@ -18,6 +18,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatPaise } from "@/lib/money/paise";
+import { formatPercent, SPLIT_METHOD_LABELS } from "@/lib/money/splits";
+import { getSplitForJournal, type SplitView } from "@/modules/splits/queries";
 import { requireUser } from "@/modules/auth/session";
 import { loadLedgerContext } from "@/modules/transactions/context";
 import { canRefund, canReverse, EVENT_LABELS } from "@/modules/transactions/model";
@@ -36,6 +38,8 @@ const NOMINAL_LABELS: Record<string, string> = {
   investment_loss: "Realized loss",
   member_contribution: "Contribution",
   contribution_to_shared: "Contribution to a shared space",
+  member_paid: "Paid by",
+  shared_balance: "Shared space balance",
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -60,11 +64,12 @@ export async function TransactionDetailScreen({
           : null;
 
   const shared = scope.type !== "personal";
-  const [ctx, tx, user, members] = await Promise.all([
+  const [ctx, tx, user, members, split] = await Promise.all([
     loadLedgerContext(scope),
     getTransaction(scope.id, id),
     requireUser(),
     shared ? getMemberDirectory(scope.id) : Promise.resolve([]),
+    shared ? getSplitForJournal(scope.id, id) : Promise.resolve(null),
   ]);
   if (!tx) notFound();
 
@@ -73,10 +78,21 @@ export async function TransactionDetailScreen({
   const contributorId = tx.lines.find((l) => l.memberId)?.memberId ?? null;
   const active = canRecord(scope) && tx.status === "posted";
   const activeRefunds = tx.refunds.some((r) => r.status === "posted");
+  // Split expenses are corrected by reversing them (ADR 0006 Q4).
   const refundable =
-    canRecord(scope) && canRefund(tx.eventType, tx.status) && tx.refundablePaise > 0n;
+    !split &&
+    canRecord(scope) &&
+    canRefund(tx.eventType, tx.status) &&
+    tx.refundablePaise > 0n;
   const reversible =
-    canRecord(scope) && canReverse(tx.eventType, tx.status, activeRefunds);
+    !split && canRecord(scope) && canReverse(tx.eventType, tx.status, activeRefunds);
+  // The payer, the recorder, owners and admins; the database decides
+  // (only the payer when it was paid from their personal account).
+  const splitReversible =
+    split !== null &&
+    split.status === "active" &&
+    active &&
+    (split.payerId === user.id || split.createdBy === user.id || scope.role !== "member");
   // Members reverse their own contributions; owners and admins any that did
   // not come from a personal account (the database decides; ADR 0005 Q2).
   const contributionReversible =
@@ -169,6 +185,18 @@ export async function TransactionDetailScreen({
                 .
               </p>
             ) : null}
+            {tx.eventType === "expense_for_shared" ? (
+              <p className="text-sm text-muted-foreground">
+                Money you paid for a shared expense. It isn&apos;t counted as your
+                personal spending; your share is shown in that space. To correct it,
+                reverse the expense in the space; this side is reversed with it.
+              </p>
+            ) : null}
+            {tx.eventType === "settlement" ? (
+              <p className="text-sm text-muted-foreground">
+                Your side of a settlement in a shared space. Not income or expense.
+              </p>
+            ) : null}
             {isContribution && !shared ? (
               <p className="text-sm text-muted-foreground">
                 Money you moved into a shared space. It is not an expense. To correct it,
@@ -214,6 +242,13 @@ export async function TransactionDetailScreen({
           </CardContent>
         </Card>
 
+        {split ? (
+          <SplitCard
+            split={split}
+            memberName={(id) => memberNames.get(id) ?? "Former member"}
+          />
+        ) : null}
+
         {tx.refunds.length > 0 ? (
           <section aria-labelledby="refunds-heading" className="flex flex-col gap-2">
             <h2 id="refunds-heading" className="font-heading text-base font-semibold">
@@ -247,7 +282,7 @@ export async function TransactionDetailScreen({
           </Card>
         ) : null}
 
-        {reversible || contributionReversible ? (
+        {reversible || contributionReversible || splitReversible ? (
           <Card>
             <CardHeader>
               <CardTitle>Correct a mistake</CardTitle>
@@ -256,10 +291,17 @@ export async function TransactionDetailScreen({
                 {contributionReversible && contributorId !== user.id
                   ? " A contribution made from a member's personal account can only be reversed by that member."
                   : ""}
+                {splitReversible && split?.payerId !== user.id
+                  ? " If the payer paid from their personal account, only they can reverse it."
+                  : ""}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ReverseForm journalId={tx.id} contribution={contributionReversible} />
+              <ReverseForm
+                journalId={tx.id}
+                contribution={contributionReversible}
+                split={splitReversible}
+              />
             </CardContent>
           </Card>
         ) : activeRefunds && tx.status === "posted" ? (
@@ -269,5 +311,66 @@ export async function TransactionDetailScreen({
         ) : null}
       </div>
     </>
+  );
+}
+
+function SplitCard({
+  split,
+  memberName,
+}: {
+  split: SplitView;
+  memberName: (id: string) => string;
+}) {
+  const input = (value: bigint | null) =>
+    value === null
+      ? null
+      : split.method === "percentage"
+        ? formatPercent(value)
+        : split.method === "weights"
+          ? `${value} ${value === 1n ? "share" : "shares"}`
+          : null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Split</CardTitle>
+        <CardDescription>
+          Paid by {memberName(split.payerId)} · {SPLIT_METHOD_LABELS[split.method]}
+          {split.status === "void" ? " · Cancelled by the reversal" : ""}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <table className="w-full text-sm">
+          <caption className="sr-only">Each member&apos;s share of this expense</caption>
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th scope="col" className="py-1.5 font-medium">
+                Member
+              </th>
+              <th scope="col" className="py-1.5 text-right font-medium">
+                Share
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {split.shares.map((s) => (
+              <tr key={s.memberId} className="border-b last:border-0">
+                <th scope="row" className="py-1.5 text-left font-normal">
+                  {memberName(s.memberId)}
+                  {input(s.inputValue) ? (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {input(s.inputValue)}
+                    </span>
+                  ) : null}
+                </th>
+                <td className="py-1.5 text-right font-mono tabular-nums">
+                  {formatPaise(s.sharePaise)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </CardContent>
+    </Card>
   );
 }

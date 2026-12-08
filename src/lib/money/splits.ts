@@ -136,3 +136,28 @@ export function allocateSplit(
     true,
   );
 }
+
+/**
+ * Parses a percentage typed by a user ("33.33", "50", "12.5") into basis
+ * points (1% = 100). Integer arithmetic only; at most 2 decimals.
+ */
+export function parsePercent(input: string): bigint | null {
+  const raw = input.trim().replace(/%$/, "").trim();
+  const match = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(raw);
+  if (!match) return null;
+  return BigInt(match[1]!) * 100n + BigInt((match[2] ?? "").padEnd(2, "0"));
+}
+
+/** Formats basis points as a percentage, e.g. 3333n → "33.33%". */
+export function formatPercent(basisPoints: bigint): string {
+  const whole = basisPoints / 100n;
+  const frac = basisPoints % 100n;
+  return frac === 0n ? `${whole}%` : `${whole}.${frac.toString().padStart(2, "0")}%`;
+}
+
+export const SPLIT_METHOD_LABELS: Record<SplitMethod, string> = {
+  equal: "Equally",
+  exact: "Exact amounts",
+  percentage: "Percentages",
+  weights: "Shares",
+};

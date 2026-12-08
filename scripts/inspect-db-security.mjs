@@ -135,6 +135,14 @@ const expectedAuthExec = new Set([
   "public.reverse_contribution",
   "public.contributions_by_member",
   "private.workspace_topic_allowed",
+  // Phase 5: splits, balances and settlements (ADR 0006).
+  "public.record_split_expense",
+  "public.reverse_split_expense",
+  "public.member_balances",
+  "public.pairwise_balances",
+  "public.record_settlement",
+  "public.link_settlement_account",
+  "public.reverse_settlement",
 ]);
 for (const f of fns) {
   const name = `${f.schema}.${f.function}`;
@@ -166,7 +174,11 @@ const leftovers = await q(
   "Leftover data from rolled-back DB tests (expect zero)",
   `select (select count(*) from auth.users where email like '%@example.test'
              and email not like 'rls-api-%') as test_users,
-          (select count(*) from public.workspaces where type <> 'personal') as shared_workspaces,
+          -- Spaces owned by synthetic test users. E2E runs keep their "E2E …"
+          -- spaces (owned by the dev E2E user) as history on purpose.
+          (select count(*) from public.workspaces w
+             join auth.users u on u.id = w.owner_id
+            where w.type <> 'personal' and u.email like '%@example.test') as shared_workspaces,
           (select count(*) from private.rate_limit_buckets where key like 'login:test-%') as test_buckets`,
 );
 const l = leftovers[0];

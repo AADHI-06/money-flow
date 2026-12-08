@@ -88,6 +88,19 @@ Hosted Realtime creates the daily `realtime.messages` partitions when the
 service starts. After a paused project is restored, broadcasts are dropped
 (by design, without failing writes) until a client connects to Realtime.
 
+## Implemented model (Phase 5: splits and settlements, see ADR 0006)
+
+| Object                                                               | Notes                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `expense_splits`, `split_participants`                               | Who bears a member-paid shared expense. Allocation only, never ledger lines. Append-only; a split can only become `void`. Shares sum to the total, checked at commit.                                                    |
+| `private.allocate_split`                                             | Equal, exact, percentage (basis points) and weights. Stable order is ascending user id; leftover paise by largest remainder. Mirrors `src/lib/money/splits.ts`; both run `tests/fixtures/split-allocation.json`.         |
+| `record_split_expense`                                               | Shared journal (Dr `expense`, Cr `member_paid` with the payer) plus, with a source account, the payer's Personal journal (Dr `shared_balance`, Cr source; event `expense_for_shared`). The database computes the shares. |
+| `reverse_split_expense`                                              | Reverses both sides and voids the split. Linked: payer only. `reverse_journal` and `record_refund` refuse split expenses (Q4).                                                                                           |
+| `settlements`                                                        | Money paid between two members. No shared journal. Amount at most what is owed (serialised per workspace). Only the recorder reverses (Q3).                                                                              |
+| `record_settlement`, `link_settlement_account`, `reverse_settlement` | Each party may link only their own Personal side (event `settlement`, `journal_entries.linked_settlement_id`). Never income or expense.                                                                                  |
+| `member_balances`, `pairwise_balances`                               | `SECURITY INVOKER`, derived, never stored. Net balances sum to zero and agree with the pairwise view.                                                                                                                    |
+| Realtime                                                             | `expense_splits` and `settlements` send content-free notifications.                                                                                                                                                      |
+
 ## Rules for new migrations
 
 - Enable RLS on every table exposed through the API, and **explicitly revoke**

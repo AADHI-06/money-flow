@@ -19,6 +19,8 @@ import { getRoute } from "@/config/navigation";
 import { lastNMonths, monthEnd, monthLabel, monthStart } from "@/lib/dates/months";
 import { formatPaise, paiseToRpc } from "@/lib/money/paise";
 import { summarizeBalances } from "@/modules/accounts/model";
+import { requireUser } from "@/modules/auth/session";
+import { memberBalances, myShareBetween } from "@/modules/splits/queries";
 import { loadLedgerContext } from "@/modules/transactions/context";
 import {
   cashFlowByMonth,
@@ -56,12 +58,20 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
       actions={
         <>
           {shared ? (
-            <Link
-              href={scopePath(scope, "/contributions/new")}
-              className={buttonVariants({ variant: "outline", size: "lg" })}
-            >
-              Add contribution
-            </Link>
+            <>
+              <Link
+                href={scopePath(scope, "/contributions/new")}
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Add contribution
+              </Link>
+              <Link
+                href={scopePath(scope, "/splits/new")}
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Split an expense
+              </Link>
+            </>
           ) : null}
           <Link
             href={scopePath(scope, "/transactions/new")}
@@ -74,15 +84,20 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
       }
     />
   );
+  const thisMonth = monthStart(ctx.today);
+  const splitCard = shared ? (
+    <SplitBalanceCard scope={scope} from={thisMonth} to={monthEnd(ctx.today)} />
+  ) : null;
   if (ctx.activeAccounts.length === 0) {
     return (
       <>
         {header}
         <div className="flex flex-col gap-4">
           <BalanceSummaryCards summary={null} />
+          {splitCard}
           <p className="text-sm text-muted-foreground">
             {shared
-              ? "Add the shared account members contribute to, then record contributions and shared spending."
+              ? "Split expenses you paid yourselves, or add a shared account for pooled money and record contributions."
               : "Add your accounts to see your available balance, net worth and cash flow."}{" "}
             {canManageSetup(scope) ? (
               <Link
@@ -99,7 +114,6 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
   }
 
   const months = lastNMonths(ctx.today, 6);
-  const thisMonth = monthStart(ctx.today);
   const [flow, categories, recent, contributions, members] = await Promise.all([
     cashFlowByMonth(ctx.workspaceId, months[0]!, monthEnd(ctx.today)),
     totalsByCategory(ctx.workspaceId, thisMonth, monthEnd(ctx.today)),
@@ -121,6 +135,8 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
       {header}
       <div className="flex flex-col gap-6">
         <BalanceSummaryCards summary={summarizeBalances(ctx.accounts)} />
+
+        {splitCard}
 
         {shared ? (
           <ContributionsCard contributions={contributions} members={members} />
@@ -242,6 +258,63 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
         </section>
       </div>
     </>
+  );
+}
+
+/**
+ * Your split balance in this space and your share of this month's split
+ * expenses (ADR 0006). Separate from pooled balances and contributions.
+ */
+async function SplitBalanceCard({
+  scope,
+  from,
+  to,
+}: {
+  scope: WorkspaceScope;
+  from: string;
+  to: string;
+}) {
+  const user = await requireUser();
+  const [nets, share] = await Promise.all([
+    memberBalances(scope.id),
+    myShareBetween(scope.id, user.id, from, to),
+  ]);
+  const net = nets.find((n) => n.memberId === user.id)?.netPaise ?? 0n;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Split expenses</CardTitle>
+        <CardDescription>
+          Expenses members paid personally and shared. Pooled accounts are separate.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <dl className="grid gap-3 sm:grid-cols-2 sm:gap-8">
+          <div>
+            <dt className="text-xs text-muted-foreground">Your balance</dt>
+            <dd className="text-lg font-medium">
+              {net > 0n
+                ? `You are owed ${formatPaise(net)}`
+                : net < 0n
+                  ? `You owe ${formatPaise(-net)}`
+                  : "Settled up"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Your share this month</dt>
+            <dd className="font-mono text-lg font-medium tabular-nums">
+              {formatPaise(share)}
+            </dd>
+          </div>
+        </dl>
+        <Link
+          href={scopePath(scope, "/balances")}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          See balances
+        </Link>
+      </CardContent>
+    </Card>
   );
 }
 

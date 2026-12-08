@@ -16,6 +16,8 @@ export const EVENT_TYPES = [
   "reversal",
   "refund",
   "contribution",
+  "expense_for_shared",
+  "settlement",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -34,6 +36,8 @@ export const EVENT_LABELS: Record<EventType, string> = {
   reversal: "Reversal",
   refund: "Refund",
   contribution: "Contribution",
+  expense_for_shared: "Paid for a shared space",
+  settlement: "Settlement",
 };
 
 /**
@@ -63,6 +67,9 @@ export const EVENT_EFFECT: Record<EventType, EventEffect> = {
   reversal: "correction",
   refund: "refund",
   contribution: "movement",
+  // Your share is reported in the shared space; this side only moves money.
+  expense_for_shared: "movement",
+  settlement: "movement",
 };
 
 /** Sign shown next to the amount in lists (text, not just colour). */
@@ -87,6 +94,8 @@ export function canReverse(
     status === "posted" &&
     event !== "reversal" &&
     event !== "contribution" &&
+    // Split expenses reverse with their Personal side (ADR 0006).
+    event !== "expense_for_shared" &&
     !hasActiveRefunds
   );
 }

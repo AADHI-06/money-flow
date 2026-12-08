@@ -275,7 +275,17 @@ docs/
     with no cross-workspace totals
   - near-real-time refresh over private Realtime Broadcast channels
 
-  Expense splitting and settlements come later. See `docs/TASKS.md`.
+- **Phase 5 (splits and settlements)** is built (ADR 0006) and awaiting
+  acceptance. It covers:
+  - splitting an expense one member paid personally: equally, by exact
+    amounts, percentages or shares, with deterministic paise rounding shown
+    before saving
+  - member balances and who owes whom, derived from the records
+  - partial and full settlements, each party optionally recording their
+    own Personal side (never income or expense)
+  - reversal of split expenses (both sides) and settlements
+
+  Budgets and savings come later. See `docs/TASKS.md`.
 
 ### Money handling
 

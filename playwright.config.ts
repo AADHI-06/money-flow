@@ -80,13 +80,13 @@ export default defineConfig({
     // Signed-in flows reuse the saved session.
     {
       name: "desktop-signed-in",
-      testMatch: /(app-shell|accounts|transactions|shared-spaces)\.spec\.ts/,
+      testMatch: /(app-shell|accounts|transactions|shared-spaces|splits)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: SIGNED_IN_STATE },
     },
     {
       name: "mobile-signed-in",
-      testMatch: /(app-shell|accounts|transactions|shared-spaces)\.spec\.ts/,
+      testMatch: /(app-shell|accounts|transactions|shared-spaces|splits)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Pixel 7"], storageState: SIGNED_IN_STATE },
     },
