@@ -1,0 +1,254 @@
+{
+  "description": "Split allocation cases shared by the TypeScript preview (src/lib/money/splits.ts) and the database (private.allocate_split). ADR 0006 §3. Amounts are paise as strings. Expected shares are listed in stable (ascending id) order.",
+  "ids": {
+    "u1": "10000000-0000-4000-8000-000000000001",
+    "u2": "20000000-0000-4000-8000-000000000002",
+    "u3": "30000000-0000-4000-8000-000000000003",
+    "u4": "40000000-0000-4000-8000-000000000004"
+  },
+  "cases": [
+    {
+      "name": "equal: ₹100 three ways, the extra paisa goes first in stable order",
+      "total": "10000",
+      "method": "equal",
+      "participants": [{ "id": "u1" }, { "id": "u2" }, { "id": "u3" }],
+      "expected": [
+        { "id": "u1", "share": "3334", "remainder": true },
+        { "id": "u2", "share": "3333", "remainder": false },
+        { "id": "u3", "share": "3333", "remainder": false }
+      ]
+    },
+    {
+      "name": "equal: input order does not matter",
+      "total": "10000",
+      "method": "equal",
+      "participants": [{ "id": "u3" }, { "id": "u1" }, { "id": "u2" }],
+      "expected": [
+        { "id": "u1", "share": "3334", "remainder": true },
+        { "id": "u2", "share": "3333", "remainder": false },
+        { "id": "u3", "share": "3333", "remainder": false }
+      ]
+    },
+    {
+      "name": "equal: divides evenly",
+      "total": "100",
+      "method": "equal",
+      "participants": [{ "id": "u1" }, { "id": "u2" }, { "id": "u3" }, { "id": "u4" }],
+      "expected": [
+        { "id": "u1", "share": "25", "remainder": false },
+        { "id": "u2", "share": "25", "remainder": false },
+        { "id": "u3", "share": "25", "remainder": false },
+        { "id": "u4", "share": "25", "remainder": false }
+      ]
+    },
+    {
+      "name": "equal: one participant takes everything",
+      "total": "1",
+      "method": "equal",
+      "participants": [{ "id": "u2" }],
+      "expected": [{ "id": "u2", "share": "1", "remainder": false }]
+    },
+    {
+      "name": "equal: two leftover paise",
+      "total": "1001",
+      "method": "equal",
+      "participants": [{ "id": "u1" }, { "id": "u2" }, { "id": "u3" }],
+      "expected": [
+        { "id": "u1", "share": "334", "remainder": true },
+        { "id": "u2", "share": "334", "remainder": true },
+        { "id": "u3", "share": "333", "remainder": false }
+      ]
+    },
+    {
+      "name": "equal: the largest allowed amount",
+      "total": "1000000000000000",
+      "method": "equal",
+      "participants": [{ "id": "u1" }, { "id": "u2" }, { "id": "u3" }],
+      "expected": [
+        { "id": "u1", "share": "333333333333334", "remainder": true },
+        { "id": "u2", "share": "333333333333333", "remainder": false },
+        { "id": "u3", "share": "333333333333333", "remainder": false }
+      ]
+    },
+    {
+      "name": "equal: refused when someone would get nothing",
+      "total": "2",
+      "method": "equal",
+      "participants": [{ "id": "u1" }, { "id": "u2" }, { "id": "u3" }],
+      "error": true
+    },
+    {
+      "name": "exact: shares used as given",
+      "total": "1000",
+      "method": "exact",
+      "participants": [
+        { "id": "u2", "value": "400" },
+        { "id": "u1", "value": "600" }
+      ],
+      "expected": [
+        { "id": "u1", "share": "600", "remainder": false },
+        { "id": "u2", "share": "400", "remainder": false }
+      ]
+    },
+    {
+      "name": "exact: refused when shares do not add up",
+      "total": "1000",
+      "method": "exact",
+      "participants": [
+        { "id": "u1", "value": "600" },
+        { "id": "u2", "value": "399" }
+      ],
+      "error": true
+    },
+    {
+      "name": "exact: refused for a zero share",
+      "total": "1000",
+      "method": "exact",
+      "participants": [
+        { "id": "u1", "value": "1000" },
+        { "id": "u2", "value": "0" }
+      ],
+      "error": true
+    },
+    {
+      "name": "percentage: no leftover",
+      "total": "10000",
+      "method": "percentage",
+      "participants": [
+        { "id": "u1", "value": "3333" },
+        { "id": "u2", "value": "3333" },
+        { "id": "u3", "value": "3334" }
+      ],
+      "expected": [
+        { "id": "u1", "share": "3333", "remainder": false },
+        { "id": "u2", "share": "3333", "remainder": false },
+        { "id": "u3", "share": "3334", "remainder": false }
+      ]
+    },
+    {
+      "name": "percentage: leftover goes to the largest remainder",
+      "total": "100",
+      "method": "percentage",
+      "participants": [
+        { "id": "u1", "value": "3333" },
+        { "id": "u2", "value": "3333" },
+        { "id": "u3", "value": "3334" }
+      ],
+      "expected": [
+        { "id": "u1", "share": "33", "remainder": false },
+        { "id": "u2", "share": "33", "remainder": false },
+        { "id": "u3", "share": "34", "remainder": true }
+      ]
+    },
+    {
+      "name": "percentage: equal remainders break ties in stable order",
+      "total": "101",
+      "method": "percentage",
+      "participants": [
+        { "id": "u2", "value": "5000" },
+        { "id": "u1", "value": "5000" }
+      ],
+      "expected": [
+        { "id": "u1", "share": "51", "remainder": true },
+        { "id": "u2", "share": "50", "remainder": false }
+      ]
+    },
+    {
+      "name": "percentage: the largest allowed amount",
+      "total": "1000000000000000",
+      "method": "percentage",
+      "participants": [
+        { "id": "u1", "value": "3333" },
+        { "id": "u2", "value": "3333" },
+        { "id": "u3", "value": "3334" }
+      ],
+      "expected": [
+        { "id": "u1", "share": "333300000000000", "remainder": false },
+        { "id": "u2", "share": "333300000000000", "remainder": false },
+        { "id": "u3", "share": "333400000000000", "remainder": false }
+      ]
+    },
+    {
+      "name": "percentage: refused unless the total is 100%",
+      "total": "1000",
+      "method": "percentage",
+      "participants": [
+        { "id": "u1", "value": "5000" },
+        { "id": "u2", "value": "4999" }
+      ],
+      "error": true
+    },
+    {
+      "name": "percentage: refused when someone would get nothing",
+      "total": "1",
+      "method": "percentage",
+      "participants": [
+        { "id": "u1", "value": "5000" },
+        { "id": "u2", "value": "5000" }
+      ],
+      "error": true
+    },
+    {
+      "name": "weights: one third and two thirds",
+      "total": "1000",
+      "method": "weights",
+      "participants": [
+        { "id": "u1", "value": "1" },
+        { "id": "u2", "value": "2" }
+      ],
+      "expected": [
+        { "id": "u1", "share": "333", "remainder": false },
+        { "id": "u2", "share": "667", "remainder": true }
+      ]
+    },
+    {
+      "name": "weights: equal weights behave like an equal split",
+      "total": "10",
+      "method": "weights",
+      "participants": [
+        { "id": "u3", "value": "1" },
+        { "id": "u2", "value": "1" },
+        { "id": "u1", "value": "1" }
+      ],
+      "expected": [
+        { "id": "u1", "share": "4", "remainder": true },
+        { "id": "u2", "share": "3", "remainder": false },
+        { "id": "u3", "share": "3", "remainder": false }
+      ]
+    },
+    {
+      "name": "weights: refused for a zero weight",
+      "total": "1000",
+      "method": "weights",
+      "participants": [
+        { "id": "u1", "value": "0" },
+        { "id": "u2", "value": "1" }
+      ],
+      "error": true
+    },
+    {
+      "name": "weights: refused above the maximum weight",
+      "total": "1000",
+      "method": "weights",
+      "participants": [
+        { "id": "u1", "value": "1001" },
+        { "id": "u2", "value": "1" }
+      ],
+      "error": true
+    },
+    {
+      "name": "refused when someone appears twice",
+      "total": "1000",
+      "method": "equal",
+      "participants": [{ "id": "u1" }, { "id": "u1" }],
+      "error": true
+    },
+    {
+      "name": "refused with nobody in the split",
+      "total": "1000",
+      "method": "equal",
+      "participants": [],
+      "error": true
+    }
+  ]
+}

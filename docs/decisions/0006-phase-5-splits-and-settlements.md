@@ -1,6 +1,6 @@
 # 0006: Phase 5 expense splitting, member balances and settlements
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, with Q1–Q4 answered as recommended)
 - **Date:** 2026-12-08
 - **Area:** accounting, database, shared workspaces
 
@@ -272,7 +272,12 @@ Everything stays immutable; corrections are reversals.
 - **Closing a space:** the warning now also lists non-zero member
   balances.
 
-## Open questions
+## Resolved questions
+
+Approved on 2026-12-08: **Q1 (a)**, **Q2 (a)**, **Q3 (a)** and **Q4 (a)**.
+The options as proposed are kept below for the record.
+
+### Options as proposed
 
 - **Q1. Can expenses paid from a pooled account be split?**
   - **Option (a), no (recommended for Phase 5).** The pool bears them.

@@ -116,8 +116,29 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Duo and Group workspaces (Phase 4).
 -   [x] Link invitations (Phase 4; email delivery deferred, ADR 0005 Q1).
 -   [x] Pooled accounts and contributions (Phase 4).
--   [ ] Expense splitting and settlements (Phase 5; ADR 0006 Proposed
-    2026-12-08, awaiting approval of Q1–Q4 before any code).
+-   [ ] Phase 5: splits and settlements (ADR 0006, accepted 2026-12-08 with
+    Q1–Q4 as recommended):
+    1. [x] Split allocation in TypeScript (`src/lib/money/splits.ts`) with a
+       shared fixture (`tests/fixtures/split-allocation.json`) and
+       property tests.
+    2. [x] Migrations (local only, not applied to dev yet):
+       `20261208110000_split_enums.sql`,
+       `20261208110100_splits_and_settlements.sql` (`expense_splits`,
+       `split_participants`, `settlements`, `private.allocate_split`,
+       `record_split_expense`, `reverse_split_expense`, `member_balances`,
+       `pairwise_balances`, `record_settlement`, `link_settlement_account`,
+       `reverse_settlement`; `reverse_journal` and `record_refund` refuse
+       split expenses).
+    3. [x] PGlite tests (`supabase/tests/splits.test.ts`): fixture parity,
+       authorization, idempotency, immutability, balance invariants,
+       settlements, corrections, privacy, realtime.
+    4. [ ] Apply the migrations to dev (needs your approval) and run
+       `test:db:remote`.
+    5. [ ] App layer: "Paid by" and split editor on shared Add transaction,
+       `/spaces/[id]/balances` with settle up and history, dashboard
+       balances card and "your share", transaction detail breakdown,
+       Personal labels, close-space warning.
+    6. [ ] E2E and acceptance.
 -   [x] Realtime shared updates (Phase 4).
 -   [ ] Budgets and savings.
 -   [ ] CSV import/export.
