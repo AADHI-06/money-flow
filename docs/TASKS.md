@@ -73,6 +73,9 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Personal dashboard: available balance and net worth, this month's
     income, expenses and net, a 6-month chart with a table alternative,
     category breakdown, recent transactions, and mobile quick-add.
+-   [x] Handover audit (2026-12-08, `docs/PROJECT_HANDOVER_AUDIT.md`). Fixed
+    idempotency-key reuse in `reverse_journal`/`record_refund`
+    (`20261208090000_idempotency_target_checks.sql`, applied to dev).
 -   [ ] Duo and Group workspaces.
 -   [ ] Email and link invitations.
 -   [ ] Pooled accounts and contributions.

@@ -14,8 +14,9 @@ Phases 0 to 3 are implemented to a high standard, and every local gate passes.
 The schema enforces the ledger rules in PostgreSQL itself: balance checked at
 commit, immutability triggers, typed posting RPCs, RLS on every table, and no
 client write grants. The audit found one real financial-integrity bug, an
-idempotency-key reuse in `reverse_journal` and `record_refund`. A fix is ready
-as a new migration but is **not applied** to Supabase. Phase 3 is still
+idempotency-key reuse in `reverse_journal` and `record_refund`. It is fixed
+by a new migration, applied to the dev project on 2026-12-08 and verified
+there (see the follow-up section at the end). Phase 3 is still
 awaiting your acceptance review (ADR 0004 is Proposed). Phase 4 (Duo and Group)
 is next.
 
@@ -25,7 +26,7 @@ is next.
 | ------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 0. Foundation                               | Completed and verified                         | Clean typecheck, lint, format and build (this audit). ADR 0001 accepted.                                                                                                                                     |
 | 1. Identity and security                    | Completed and verified locally                 | 66 PGlite RLS tests pass. Remote and API checks were reported on 2026-11-24; not re-run here. ADR 0002 accepted.                                                                                            |
-| 2. Accounts and ledger                      | Completed, with one bug (fixed locally)        | Invariant tests pass. The reversal key-reuse bug below was present since this phase. ADR 0003 accepted.                                                                                                      |
+| 2. Accounts and ledger                      | Completed; one bug found and fixed             | Invariant tests pass. The reversal key-reuse bug below was present since this phase. ADR 0003 accepted.                                                                                                      |
 | 3. Personal transactions and dashboard      | Implemented, awaiting review; same bug in refunds | Tests and build pass. Signed-in E2E not re-run (no `E2E_USER_*` in `.env.local`). ADR 0004 is **Proposed**.                                                                                              |
 | 4. Duo and Group                            | Not started                                    | `/duo`, `/group` are `RoutePlaceholder` pages. No `invitations` table, no workspace-creation RPCs, no realtime code. `src/app/invite/`, `src/modules/shared-finance/` contain only `.gitkeep`.                |
 | 5. Splits and settlements                   | Not started                                    | No schema or code.                                                                                                                                                                                           |
@@ -57,7 +58,7 @@ money-management-claude-package/
     lib/supabase/            browser, server (cookie), admin (service role, server-only), proxy
     config/                  Zod env validation (fails closed, never prints values), navigation
   supabase/
-    migrations/              6 SQL migrations (5 applied to dev + 1 new, unapplied)
+    migrations/              6 SQL migrations, all applied to the dev project
     tests/                   PGlite security/invariant suites + remote API suite
     templates/               auth email templates
   tests/unit, tests/e2e      Vitest and Playwright
@@ -168,7 +169,7 @@ Each must be designed and tested in its phase.
 
 ### Financial-correctness findings
 
-1. **Bug (high, fixed locally, not yet applied): idempotency-key reuse across
+1. **Bug (high, fixed and applied to dev 2026-12-08): idempotency-key reuse across
    targets.**
    - **Cause.** `reverse_journal` handed the key to `post_journal`, which only
      checks that the existing journal has the same event type. Reusing a key
@@ -264,15 +265,10 @@ I found no deviation that contradicts a frozen product decision.
 
 **Prerequisites, in order:**
 
-1. Initialise git and commit the current tree.
+1. ~~Initialise git and commit the current tree.~~ Done 2026-12-08.
 2. Review and accept Phase 3 (ADR 0004).
-3. Approve applying `20261208090000_idempotency_target_checks.sql` to the
-   dev project:
-   - `npm run db:push -- --dry-run`
-   - then `npm run db:push -- --yes`
-   - then `npm run db:types` (expected: no diff)
-   - then `npm run test:db:remote`
-   - then the orphaned-reversal query above
+3. ~~Apply `20261208090000_idempotency_target_checks.sql` to the dev
+   project.~~ Done 2026-12-08; see the follow-up section.
 4. Add `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` for a confirmed dev test
    user, then run `npm run test:e2e:dev`.
 
@@ -322,28 +318,35 @@ Then build it in small, verifiable tasks:
 9. **Phase acceptance.** A cross-user security matrix (users A, B and C), a
    remote run, E2E, and documentation and TASKS updates.
 
-## Dev project unreachable (2026-12-08)
+## Follow-up: git and the dev migration (2026-12-08)
 
-After you approved the push, `npm run db:push -- --dry-run` failed to
-connect. The Supabase pooler replied "tenant/user … not found", and the
-project hostname in `NEXT_PUBLIC_SUPABASE_URL` does not resolve in DNS.
-`supabase.com` and the pooler host both resolve, so the local network is
-fine.
+- **Git.** The project is now a git repository on `main`. `.env.local`, build
+  output and the Playwright auth state are ignored. Staged files were scanned
+  for keys and connection strings before the first commit. A `.gitattributes`
+  keeps LF line endings for Prettier.
+- **Dev project pause.** The dev project was briefly unreachable (paused for
+  inactivity). You restored it.
+- **Dry run.** `npm run db:push -- --dry-run` listed only
+  `20261208090000_idempotency_target_checks.sql`, which confirms the other
+  five migrations were already applied to this project.
+- **Push.** `npm run db:push -- --yes` applied it.
+- **Types.** `npm run db:types` produced no diff to `src/types/database.ts`.
+- **Catalog audit.** `npm run db:inspect` reported "No problems found".
+- **Remote tests.** `npm run test:db:remote` passed: 148 passed and 1 skipped
+  (the local-superuser test that runs in PGlite only). This run includes the
+  two new key-reuse regression tests, so the fix is verified on real
+  Postgres.
+- **Existing data.** A read-only check (`begin read only` … `rollback`)
+  found 6 reversed journals. None lacks its matching reversal, so no
+  existing data was damaged by the bug.
 
-The dev project has most likely been paused for inactivity or deleted.
-Nothing was applied. Before continuing, open the Supabase dashboard:
-
-- **If the project is paused,** restore it and retry the steps in section E.
-- **If it was deleted,** create a new development project and update
-  `.env.local`. Then apply all six migrations with `npm run db:push`, and
-  redo the hosted Auth settings from the README.
+`npm run test:e2e:dev` is still not run, because `E2E_USER_EMAIL` and
+`E2E_USER_PASSWORD` are not yet set.
 
 ## Work done during this audit
 
 - Added two regression tests to `supabase/tests/transactions.test.ts`.
-- Added `supabase/migrations/20261208090000_idempotency_target_checks.sql`.
-  It is local only and **not applied** to Supabase.
+- Added `supabase/migrations/20261208090000_idempotency_target_checks.sql`,
+  applied to the dev project after your approval.
 - Wrote this report.
-
-No other files were changed, and no database commands were run against the
-hosted project.
+- Initialised git.
