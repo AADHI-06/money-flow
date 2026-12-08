@@ -116,7 +116,8 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Duo and Group workspaces (Phase 4).
 -   [x] Link invitations (Phase 4; email delivery deferred, ADR 0005 Q1).
 -   [x] Pooled accounts and contributions (Phase 4).
--   [ ] Expense splitting and settlements.
+-   [ ] Expense splitting and settlements (Phase 5; ADR 0006 Proposed
+    2026-12-08, awaiting approval of Q1–Q4 before any code).
 -   [x] Realtime shared updates (Phase 4).
 -   [ ] Budgets and savings.
 -   [ ] CSV import/export.
