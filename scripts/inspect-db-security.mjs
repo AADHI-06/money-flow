@@ -116,6 +116,25 @@ const expectedAuthExec = new Set([
   "public.archive_category",
   "public.cash_flow_by_month",
   "public.totals_by_category",
+  // Phase 4: shared workspaces, invitations, contributions (ADR 0005).
+  "public.create_shared_workspace",
+  "public.update_workspace",
+  "public.transfer_ownership",
+  "public.close_workspace",
+  "public.leave_workspace",
+  "public.change_member_role",
+  "public.remove_member",
+  "public.workspace_member_directory",
+  "public.create_invitation",
+  "public.revoke_invitation",
+  "public.resend_invitation",
+  "public.preview_invitation",
+  "public.accept_invitation",
+  "public.decline_invitation",
+  "public.record_contribution",
+  "public.reverse_contribution",
+  "public.contributions_by_member",
+  "private.workspace_topic_allowed",
 ]);
 for (const f of fns) {
   const name = `${f.schema}.${f.function}`;
@@ -131,6 +150,17 @@ await q(
   `select schemaname as schema, tablename as table, policyname as policy, cmd, roles::text
      from pg_policies where schemaname in ('public', 'private') order by 1, 2, 3`,
 );
+
+const realtimePolicies = await q(
+  "Realtime broadcast policies (receive only; nobody may send)",
+  `select policyname as policy, cmd, roles::text
+     from pg_policies where schemaname = 'realtime' and tablename = 'messages' order by 1`,
+);
+if (!realtimePolicies.some((p) => p.cmd === "SELECT"))
+  problems.push("realtime.messages has no receive policy for shared workspaces");
+for (const p of realtimePolicies)
+  if (p.cmd !== "SELECT")
+    problems.push(`realtime.messages policy "${p.policy}" allows ${p.cmd}`);
 
 const leftovers = await q(
   "Leftover data from rolled-back DB tests (expect zero)",
