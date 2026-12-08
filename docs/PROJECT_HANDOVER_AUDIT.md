@@ -322,6 +322,22 @@ Then build it in small, verifiable tasks:
 9. **Phase acceptance.** A cross-user security matrix (users A, B and C), a
    remote run, E2E, and documentation and TASKS updates.
 
+## Dev project unreachable (2026-12-08)
+
+After you approved the push, `npm run db:push -- --dry-run` failed to
+connect. The Supabase pooler replied "tenant/user … not found", and the
+project hostname in `NEXT_PUBLIC_SUPABASE_URL` does not resolve in DNS.
+`supabase.com` and the pooler host both resolve, so the local network is
+fine.
+
+The dev project has most likely been paused for inactivity or deleted.
+Nothing was applied. Before continuing, open the Supabase dashboard:
+
+- **If the project is paused,** restore it and retry the steps in section E.
+- **If it was deleted,** create a new development project and update
+  `.env.local`. Then apply all six migrations with `npm run db:push`, and
+  redo the hosted Auth settings from the README.
+
 ## Work done during this audit
 
 - Added two regression tests to `supabase/tests/transactions.test.ts`.
