@@ -76,8 +76,8 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Handover audit (2026-12-08, `docs/PROJECT_HANDOVER_AUDIT.md`). Fixed
     idempotency-key reuse in `reverse_journal`/`record_refund`
     (`20261208090000_idempotency_target_checks.sql`, applied to dev).
--   [ ] Phase 4: Duo and Group (ADR 0005, accepted 2026-12-08). Built
-    2026-12-08; awaiting acceptance:
+-   [x] Phase 4: Duo and Group (ADR 0005, accepted 2026-12-08). Built and
+    accepted 2026-12-08:
     1. [x] Migration: enum values (`contribution`, `member_contribution`,
        `contribution_to_shared`).
     2. [x] Migration and PGlite tests: `create_shared_workspace`,
@@ -106,17 +106,18 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     9. [x] Migration and tests: realtime policy and notification
        triggers; client refresh component (private channel, debounced
        refresh, refresh on reconnect).
-    10. [ ] Acceptance:
+    10. [x] Acceptance:
         - [x] `test:db:remote` passes.
         - [x] Single-user shared-space E2E.
-        - [ ] Two-user E2E. Needs `E2E_USER2_EMAIL` and
-          `E2E_USER2_PASSWORD` for a second confirmed dev user.
-        - [ ] Your acceptance review.
--   [x] Duo and Group workspaces (Phase 4, pending acceptance).
+        - [ ] Two-user E2E (open follow-up; accepted without it). Needs
+          `E2E_USER2_EMAIL` and `E2E_USER2_PASSWORD` for a second
+          confirmed dev user.
+        - [x] Acceptance review (accepted 2026-12-08).
+-   [x] Duo and Group workspaces (Phase 4).
 -   [x] Link invitations (Phase 4; email delivery deferred, ADR 0005 Q1).
--   [x] Pooled accounts and contributions (Phase 4, pending acceptance).
+-   [x] Pooled accounts and contributions (Phase 4).
 -   [ ] Expense splitting and settlements.
--   [x] Realtime shared updates (Phase 4, pending acceptance).
+-   [x] Realtime shared updates (Phase 4).
 -   [ ] Budgets and savings.
 -   [ ] CSV import/export.
 -   [ ] Analytics and manual investments.

@@ -262,7 +262,7 @@ docs/
 
   Details are in ADR 0004.
 
-- **Phase 4 (Duo and Group)** is built and awaiting acceptance (ADR 0005).
+- **Phase 4 (Duo and Group)** is built and accepted (2026-12-08, ADR 0005). The two-user E2E is still open.
   It covers:
   - creating Duo and Group spaces, renaming, transferring ownership,
     leaving and closing (closed spaces stay readable)
