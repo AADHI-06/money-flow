@@ -275,8 +275,8 @@ docs/
     with no cross-workspace totals
   - near-real-time refresh over private Realtime Broadcast channels
 
-- **Phase 5 (splits and settlements)** is built (ADR 0006) and awaiting
-  acceptance. It covers:
+- **Phase 5 (splits and settlements)** is built and accepted (2026-12-09,
+  ADR 0006). The two-person settle-up E2E is still open. It covers:
   - splitting an expense one member paid personally: equally, by exact
     amounts, percentages or shares, with deterministic paise rounding shown
     before saving

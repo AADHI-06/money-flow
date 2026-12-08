@@ -116,7 +116,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Duo and Group workspaces (Phase 4).
 -   [x] Link invitations (Phase 4; email delivery deferred, ADR 0005 Q1).
 -   [x] Pooled accounts and contributions (Phase 4).
--   [ ] Phase 5: splits and settlements (ADR 0006, accepted 2026-12-08 with
+-   [x] Phase 5: splits and settlements (ADR 0006, accepted 2026-12-08 with
     Q1–Q4 as recommended):
     1. [x] Split allocation in TypeScript (`src/lib/money/splits.ts`) with a
        shared fixture (`tests/fixtures/split-allocation.json`) and
@@ -139,7 +139,12 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
        link and reverse), dashboard split card with "your share this
        month", split breakdown and split reversal on the transaction
        detail, Personal labels, close and leave warnings.
-    6. [ ] E2E and acceptance.
+    6. [x] Acceptance (accepted 2026-12-09):
+        - [x] `test:db:remote` for splits and `db:inspect`.
+        - [x] Single-user splits E2E and the full E2E suite.
+        - [ ] Two-person split and settle-up E2E (open follow-up; needs
+          `E2E_USER2_EMAIL` and `E2E_USER2_PASSWORD`).
+-   [x] Expense splitting and settlements (Phase 5).
 -   [x] Realtime shared updates (Phase 4).
 -   [ ] Budgets and savings.
 -   [ ] CSV import/export.
