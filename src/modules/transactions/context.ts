@@ -3,20 +3,17 @@ import "server-only";
 import { todayInTimeZone } from "@/lib/dates/today";
 import { listAccounts, listInstruments } from "@/modules/accounts/queries";
 import { getMyProfile } from "@/modules/auth/profile-queries";
-import { requireWorkspaceMembership } from "@/modules/workspaces/authorization";
-import { getPersonalWorkspace } from "@/modules/workspaces/queries";
+import type { WorkspaceScope } from "@/modules/workspaces/scope";
 
 import { listCategories } from "./queries";
 
 /**
- * Everything the Personal transaction screens need, with membership verified
- * first (non-members get the 404 page). Workspace switching arrives in
- * Phase 4; until then this resolves the caller's Personal workspace.
+ * Everything the ledger screens of one workspace need. Takes a scope from
+ * loadScope(), so membership has already been verified (non-members get the
+ * 404 page); RLS limits every query to that workspace again.
  */
-export async function loadPersonalLedgerContext() {
-  const personal = await getPersonalWorkspace();
-  const membership = await requireWorkspaceMembership(personal.id);
-  const workspaceId = membership.workspaceId;
+export async function loadLedgerContext(scope: WorkspaceScope) {
+  const workspaceId = scope.id;
   const [accounts, instruments, categories, profile] = await Promise.all([
     listAccounts(workspaceId),
     listInstruments(workspaceId),
@@ -25,7 +22,7 @@ export async function loadPersonalLedgerContext() {
   ]);
   return {
     workspaceId,
-    role: membership.role,
+    role: scope.role,
     accounts,
     activeAccounts: accounts
       .filter((a) => a.status === "active")

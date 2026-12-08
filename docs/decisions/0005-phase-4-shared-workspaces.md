@@ -398,6 +398,20 @@ The original options are kept below for the record.
 - The `transactions` view and the reports gain workspace-generic callers.
   Their performance stays at personal scale for now (ADR 0004).
 
+**Implementation notes (2026-12-08):**
+
+- The app uses one `WorkspaceScope` (`src/modules/workspaces/scope.ts`).
+  Personal screens stay at their top-level routes and shared ones live
+  under `/spaces/<id>/…`. The same screen components render both, and
+  every server action re-checks membership from a `workspaceId` form
+  field.
+- Hosted `realtime.send` adds the message's own `id` to object payloads.
+  It identifies the broadcast, not a record, so the payload still carries
+  no financial data.
+- Hosted Realtime needs its daily partitions. See `supabase/README.md`.
+- Signing up from an invitation keeps the link through email
+  confirmation (`next`).
+
 ## Migration plan
 
 All migrations are additive. None rewrites or deletes data.

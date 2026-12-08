@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { createInstrumentAction } from "@/modules/accounts/actions";
 import { IDLE } from "@/modules/auth/form-state";
+import { ScopeField } from "@/components/workspaces/scope-context";
 
 const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30";
@@ -35,6 +36,7 @@ export function InstrumentForm({
 
   return (
     <form action={formAction} className="flex max-w-lg flex-col gap-4" noValidate>
+      <ScopeField />
       <FormMessage state={state} />
 
       <div className="flex flex-col gap-1.5">

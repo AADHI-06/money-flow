@@ -8,6 +8,7 @@ import { FormMessage } from "@/components/forms/form-message";
 import { Button } from "@/components/ui/button";
 import { IDLE } from "@/modules/auth/form-state";
 import { refundAction } from "@/modules/transactions/actions";
+import { ScopeField } from "@/components/workspaces/scope-context";
 
 export function RefundForm({
   journalId,
@@ -32,6 +33,7 @@ export function RefundForm({
       <FormMessage state={state} />
       <input type="hidden" name="journalId" value={journalId} />
       <input type="hidden" name={fieldName} defaultValue="" />
+      <ScopeField />
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField
           label="Refund amount (₹)"

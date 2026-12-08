@@ -121,6 +121,8 @@ export interface TransactionLine {
   accountId: string | null;
   nominal: string | null;
   categoryId: string | null;
+  /** The contributing member, on member_contribution lines only. */
+  memberId: string | null;
 }
 
 export interface TransactionDetail extends TransactionRow {
@@ -149,7 +151,7 @@ export async function getTransaction(
   const [linesRes, refundsRes] = await Promise.all([
     supabase
       .from("ledger_entries")
-      .select("line_no, side, amount_paise, account_id, nominal, category_id")
+      .select("line_no, side, amount_paise, account_id, nominal, category_id, member_id")
       .eq("journal_id", id)
       .order("line_no"),
     supabase
@@ -168,6 +170,7 @@ export async function getTransaction(
     accountId: l.account_id,
     nominal: l.nominal,
     categoryId: l.category_id,
+    memberId: l.member_id,
   }));
   const refunds = (refundsRes.data as TxDbRow[]).map(toRow);
   const expenseTotal = lines

@@ -165,6 +165,63 @@ export type Database = {
           },
         ];
       };
+      invitations: {
+        Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          created_at: string;
+          created_by: string;
+          declined_at: string | null;
+          email: string | null;
+          expires_at: string;
+          id: string;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          role: Database["public"]["Enums"]["workspace_role"];
+          token_hash: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          created_by: string;
+          declined_at?: string | null;
+          email?: string | null;
+          expires_at: string;
+          id?: string;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          role: Database["public"]["Enums"]["workspace_role"];
+          token_hash: string;
+          workspace_id: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          declined_at?: string | null;
+          email?: string | null;
+          expires_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          role?: Database["public"]["Enums"]["workspace_role"];
+          token_hash?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invitations_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       journal_entries: {
         Row: {
           created_at: string;
@@ -174,6 +231,7 @@ export type Database = {
           event_type: Database["public"]["Enums"]["journal_event_type"];
           id: string;
           idempotency_key: string;
+          linked_journal_id: string | null;
           payment_instrument_id: string | null;
           reason: string | null;
           refund_of: string | null;
@@ -191,6 +249,7 @@ export type Database = {
           event_type: Database["public"]["Enums"]["journal_event_type"];
           id?: string;
           idempotency_key: string;
+          linked_journal_id?: string | null;
           payment_instrument_id?: string | null;
           reason?: string | null;
           refund_of?: string | null;
@@ -207,6 +266,7 @@ export type Database = {
           event_type?: Database["public"]["Enums"]["journal_event_type"];
           id?: string;
           idempotency_key?: string;
+          linked_journal_id?: string | null;
           payment_instrument_id?: string | null;
           reason?: string | null;
           refund_of?: string | null;
@@ -222,6 +282,20 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "payment_instruments";
             referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "journal_entries_linked_journal_id_fkey";
+            columns: ["linked_journal_id"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "journal_entries_linked_journal_id_fkey";
+            columns: ["linked_journal_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "journal_entries_refund_of_fkey";
@@ -282,6 +356,7 @@ export type Database = {
           id: number;
           journal_id: string;
           line_no: number;
+          member_id: string | null;
           nominal: Database["public"]["Enums"]["ledger_nominal"] | null;
           side: Database["public"]["Enums"]["ledger_side"];
           workspace_id: string;
@@ -294,6 +369,7 @@ export type Database = {
           id?: never;
           journal_id: string;
           line_no: number;
+          member_id?: string | null;
           nominal?: Database["public"]["Enums"]["ledger_nominal"] | null;
           side: Database["public"]["Enums"]["ledger_side"];
           workspace_id: string;
@@ -305,6 +381,7 @@ export type Database = {
           id?: never;
           journal_id?: string;
           line_no?: number;
+          member_id?: string | null;
           nominal?: Database["public"]["Enums"]["ledger_nominal"] | null;
           side?: Database["public"]["Enums"]["ledger_side"];
           workspace_id?: string;
@@ -494,6 +571,7 @@ export type Database = {
           created_at: string;
           currency: string;
           id: string;
+          idempotency_key: string | null;
           name: string;
           owner_id: string;
           status: Database["public"]["Enums"]["workspace_status"];
@@ -506,6 +584,7 @@ export type Database = {
           created_at?: string;
           currency?: string;
           id?: string;
+          idempotency_key?: string | null;
           name: string;
           owner_id: string;
           status?: Database["public"]["Enums"]["workspace_status"];
@@ -517,6 +596,7 @@ export type Database = {
           created_at?: string;
           currency?: string;
           id?: string;
+          idempotency_key?: string | null;
           name?: string;
           owner_id?: string;
           status?: Database["public"]["Enums"]["workspace_status"];
@@ -631,6 +711,7 @@ export type Database = {
       };
     };
     Functions: {
+      accept_invitation: { Args: { p_token: string }; Returns: string };
       archive_account: {
         Args: { p_account_id: string; p_workspace_id: string };
         Returns: undefined;
@@ -651,9 +732,25 @@ export type Database = {
           month: string;
         }[];
       };
+      change_member_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["workspace_role"];
+          p_user_id: string;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      close_workspace: { Args: { p_workspace_id: string }; Returns: undefined };
       consume_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: boolean;
+      };
+      contributions_by_member: {
+        Args: { p_from?: string; p_to?: string; p_workspace_id: string };
+        Returns: {
+          contributed_paise: string;
+          member_id: string;
+        }[];
       };
       create_account: {
         Args: {
@@ -677,6 +774,18 @@ export type Database = {
         };
         Returns: string;
       };
+      create_invitation: {
+        Args: {
+          p_email: string;
+          p_role: Database["public"]["Enums"]["workspace_role"];
+          p_workspace_id: string;
+        };
+        Returns: {
+          expires_at: string;
+          invitation_id: string;
+          token: string;
+        }[];
+      };
       create_payment_instrument: {
         Args: {
           p_label: string;
@@ -687,7 +796,17 @@ export type Database = {
         };
         Returns: string;
       };
+      create_shared_workspace: {
+        Args: {
+          p_idempotency_key: string;
+          p_name: string;
+          p_type: Database["public"]["Enums"]["workspace_type"];
+        };
+        Returns: string;
+      };
+      decline_invitation: { Args: { p_token: string }; Returns: undefined };
       ensure_personal_workspace: { Args: Record<PropertyKey, never>; Returns: string };
+      leave_workspace: { Args: { p_workspace_id: string }; Returns: undefined };
       pay_credit_card: {
         Args: {
           p_amount_paise: number;
@@ -700,6 +819,19 @@ export type Database = {
         };
         Returns: string;
       };
+      preview_invitation: {
+        Args: { p_token: string };
+        Returns: {
+          already_member: boolean;
+          email_bound: boolean;
+          email_matches: boolean;
+          expires_at: string;
+          inviter_name: string;
+          role: Database["public"]["Enums"]["workspace_role"];
+          workspace_name: string;
+          workspace_type: Database["public"]["Enums"]["workspace_type"];
+        }[];
+      };
       reconcile_account: {
         Args: {
           p_account_id: string;
@@ -707,6 +839,19 @@ export type Database = {
           p_effective_date: string;
           p_idempotency_key: string;
           p_reason: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_contribution: {
+        Args: {
+          p_amount_paise: number;
+          p_contributor_id?: string;
+          p_description: string;
+          p_effective_date: string;
+          p_idempotency_key: string;
+          p_pooled_account_id: string;
+          p_source_account_id?: string;
           p_workspace_id: string;
         };
         Returns: string;
@@ -811,6 +956,28 @@ export type Database = {
         };
         Returns: string;
       };
+      remove_member: {
+        Args: { p_user_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      resend_invitation: {
+        Args: { p_invitation_id: string };
+        Returns: {
+          expires_at: string;
+          invitation_id: string;
+          token: string;
+        }[];
+      };
+      reverse_contribution: {
+        Args: {
+          p_effective_date?: string;
+          p_idempotency_key: string;
+          p_journal_id: string;
+          p_reason: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
       reverse_journal: {
         Args: {
           p_effective_date?: string;
@@ -821,6 +988,7 @@ export type Database = {
         };
         Returns: string;
       };
+      revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       totals_by_category: {
         Args: {
           p_from: string;
@@ -833,6 +1001,25 @@ export type Database = {
           category_id: string;
           category_name: string;
           parent_id: string;
+        }[];
+      };
+      transfer_ownership: {
+        Args: { p_new_owner_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      update_workspace: {
+        Args: { p_name: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      workspace_member_directory: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          display_name: string;
+          joined_at: string;
+          removed_at: string;
+          role: Database["public"]["Enums"]["workspace_role"];
+          status: Database["public"]["Enums"]["membership_status"];
+          user_id: string;
         }[];
       };
     };
@@ -861,7 +1048,8 @@ export type Database = {
         | "investment_sale"
         | "adjustment"
         | "reversal"
-        | "refund";
+        | "refund"
+        | "contribution";
       journal_status: "posted" | "reversed";
       ledger_nominal:
         | "opening_balance_equity"
@@ -869,7 +1057,9 @@ export type Database = {
         | "expense"
         | "adjustment"
         | "investment_gain"
-        | "investment_loss";
+        | "investment_loss"
+        | "member_contribution"
+        | "contribution_to_shared";
       ledger_side: "debit" | "credit";
       membership_status: "active" | "removed";
       workspace_role: "owner" | "admin" | "member";
@@ -1014,6 +1204,7 @@ export const Constants = {
         "adjustment",
         "reversal",
         "refund",
+        "contribution",
       ],
       journal_status: ["posted", "reversed"],
       ledger_nominal: [
@@ -1023,6 +1214,8 @@ export const Constants = {
         "adjustment",
         "investment_gain",
         "investment_loss",
+        "member_contribution",
+        "contribution_to_shared",
       ],
       ledger_side: ["debit", "credit"],
       membership_status: ["active", "removed"],

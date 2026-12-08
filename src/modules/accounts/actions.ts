@@ -7,15 +7,18 @@ import { paiseToRpc } from "@/lib/money/paise";
 import { createClient } from "@/lib/supabase/server";
 import { formError, type FormState } from "@/modules/auth/form-state";
 import { toFieldErrors } from "@/modules/auth/schemas";
-import { checkWorkspaceMembership } from "@/modules/workspaces/authorization";
-import { getPersonalWorkspace } from "@/modules/workspaces/queries";
+import {
+  scopeForAction,
+  scopePath,
+  type WorkspaceScope,
+} from "@/modules/workspaces/scope";
 
 import { archiveSchema, createAccountSchema, createInstrumentSchema } from "./schemas";
 
 /*
- * Account server actions. The workspace is resolved on the server (the
- * Personal workspace until workspace switching arrives in Phase 4) and
- * membership + role are re-checked here; the database functions check again.
+ * Account server actions. The workspace comes from the optional
+ * `workspaceId` form field (Personal when absent); membership and role are
+ * re-checked here and again by the database functions.
  * Amounts cross to the database as integer paise only.
  */
 
@@ -26,12 +29,8 @@ function str(formData: FormData, name: string): string {
   return typeof v === "string" ? v : "";
 }
 
-async function resolveWorkspace(
-  capability: "workspace.update_settings" | "workspace.view",
-) {
-  const workspace = await getPersonalWorkspace();
-  const check = await checkWorkspaceMembership(workspace.id, capability);
-  return check.ok ? check.membership.workspaceId : null;
+function accountsPath(scope: WorkspaceScope) {
+  return scopePath(scope, "/accounts");
 }
 
 export async function createAccountAction(
@@ -52,8 +51,9 @@ export async function createAccountAction(
   });
   if (!parsed.success) return formError(undefined, toFieldErrors(parsed.error), values);
 
-  const workspaceId = await resolveWorkspace("workspace.update_settings");
-  if (!workspaceId) return formError("You do not have permission to add accounts here.");
+  const scope = await scopeForAction(formData, "workspace.update_settings");
+  if (!scope) return formError("You do not have permission to add accounts here.");
+  const workspaceId = scope.id;
 
   const input = parsed.data;
   const supabase = await createClient();
@@ -82,8 +82,8 @@ export async function createAccountAction(
     return formError(GENERIC, undefined, values);
   }
 
-  revalidatePath("/accounts");
-  redirect("/accounts");
+  revalidatePath(accountsPath(scope));
+  redirect(accountsPath(scope));
 }
 
 export async function createInstrumentAction(
@@ -99,9 +99,9 @@ export async function createInstrumentAction(
   const parsed = createInstrumentSchema.safeParse(values);
   if (!parsed.success) return formError(undefined, toFieldErrors(parsed.error), values);
 
-  const workspaceId = await resolveWorkspace("workspace.update_settings");
-  if (!workspaceId)
-    return formError("You do not have permission to add payment methods.");
+  const scope = await scopeForAction(formData, "workspace.update_settings");
+  if (!scope) return formError("You do not have permission to add payment methods.");
+  const workspaceId = scope.id;
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_payment_instrument", {
@@ -124,15 +124,16 @@ export async function createInstrumentAction(
     return formError(GENERIC, undefined, values);
   }
 
-  revalidatePath("/accounts");
-  redirect("/accounts");
+  revalidatePath(accountsPath(scope));
+  redirect(accountsPath(scope));
 }
 
 export async function archiveAccountAction(formData: FormData): Promise<void> {
   const parsed = archiveSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) return;
-  const workspaceId = await resolveWorkspace("workspace.update_settings");
-  if (!workspaceId) return;
+  const scope = await scopeForAction(formData, "workspace.update_settings");
+  if (!scope) return;
+  const workspaceId = scope.id;
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("archive_account", {
@@ -140,14 +141,15 @@ export async function archiveAccountAction(formData: FormData): Promise<void> {
     p_account_id: parsed.data.id,
   });
   if (error) console.error("archive_account failed", error.code);
-  revalidatePath("/accounts");
+  revalidatePath(accountsPath(scope));
 }
 
 export async function archiveInstrumentAction(formData: FormData): Promise<void> {
   const parsed = archiveSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) return;
-  const workspaceId = await resolveWorkspace("workspace.update_settings");
-  if (!workspaceId) return;
+  const scope = await scopeForAction(formData, "workspace.update_settings");
+  if (!scope) return;
+  const workspaceId = scope.id;
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("archive_payment_instrument", {
@@ -155,5 +157,5 @@ export async function archiveInstrumentAction(formData: FormData): Promise<void>
     p_instrument_id: parsed.data.id,
   });
   if (error) console.error("archive_payment_instrument failed", error.code);
-  revalidatePath("/accounts");
+  revalidatePath(accountsPath(scope));
 }

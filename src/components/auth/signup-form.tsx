@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 
 import { FormField } from "@/components/forms/form-field";
@@ -11,6 +12,7 @@ import { PASSWORD_MIN_LENGTH } from "@/modules/auth/schemas";
 
 export function SignupForm() {
   const [state, formAction, pending] = useActionState(signUpAction, IDLE);
+  const next = useSearchParams().get("next") ?? "";
 
   if (state.status === "success") {
     return <FormMessage state={state} />;
@@ -23,6 +25,7 @@ export function SignupForm() {
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       <FormMessage state={state} />
+      <input type="hidden" name="next" value={next} />
       <FormField
         label="Display name (optional)"
         name="displayName"

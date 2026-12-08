@@ -11,10 +11,13 @@ export interface WorkspaceSummary {
   type: WorkspaceType;
   name: string;
   role: WorkspaceRole;
+  /** Closed spaces stay readable (ADR 0005 Q3) but accept no new entries. */
+  closed: boolean;
 }
 
 /**
- * Workspaces the signed-in user is an active member of. Runs as the user, so
+ * Workspaces the signed-in user is an active member of, open ones first,
+ * closed ones included (read-only). Runs as the user, so
  * RLS limits the result; the explicit user filter keeps the join to the
  * caller's own membership rows.
  */
@@ -30,13 +33,14 @@ export const listMyWorkspaces = cache(async (): Promise<WorkspaceSummary[]> => {
   if (error) throw new Error("Failed to load workspaces");
 
   return data
-    .filter((row) => row.workspaces.status === "active")
     .map((row) => ({
       id: row.workspaces.id,
       type: row.workspaces.type,
       name: row.workspaces.name,
       role: row.role,
-    }));
+      closed: row.workspaces.status !== "active",
+    }))
+    .sort((a, b) => Number(a.closed) - Number(b.closed) || a.name.localeCompare(b.name));
 });
 
 /**
@@ -44,11 +48,13 @@ export const listMyWorkspaces = cache(async (): Promise<WorkspaceSummary[]> => {
  * trigger did not (e.g. users created before the migration).
  */
 export const getPersonalWorkspace = cache(async (): Promise<WorkspaceSummary> => {
-  const existing = (await listMyWorkspaces()).find((w) => w.type === "personal");
+  const existing = (await listMyWorkspaces()).find(
+    (w) => w.type === "personal" && !w.closed,
+  );
   if (existing) return existing;
 
   const supabase = await createClient();
   const { data: id, error } = await supabase.rpc("ensure_personal_workspace");
   if (error || !id) throw new Error("Failed to provision Personal workspace");
-  return { id, type: "personal", name: "Personal", role: "owner" };
+  return { id, type: "personal", name: "Personal", role: "owner", closed: false };
 });

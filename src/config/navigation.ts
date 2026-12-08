@@ -79,7 +79,7 @@ export const APP_ROUTES = [
   },
   {
     href: "/duo",
-    label: "Duo Dashboard",
+    label: "Duo",
     description: "Shared finances between exactly two members.",
     icon: HeartHandshake,
     section: "dashboards",
@@ -88,7 +88,7 @@ export const APP_ROUTES = [
   },
   {
     href: "/group",
-    label: "Group Dashboard",
+    label: "Group",
     description: "Shared finances for a group of members.",
     icon: Users,
     section: "dashboards",

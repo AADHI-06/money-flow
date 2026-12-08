@@ -10,6 +10,7 @@ import { IDLE } from "@/modules/auth/form-state";
 import { createCategoryAction } from "@/modules/transactions/actions";
 
 import type { CategoryOption } from "./options";
+import { ScopeField } from "@/components/workspaces/scope-context";
 
 export function CategoryForm({ parents }: { parents: CategoryOption[] }) {
   const [state, formAction, pending] = useActionState(createCategoryAction, IDLE);
@@ -22,6 +23,7 @@ export function CategoryForm({ parents }: { parents: CategoryOption[] }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
+      <ScopeField />
       <FormMessage state={state} />
       <div className="grid gap-4 sm:grid-cols-3">
         <SelectField

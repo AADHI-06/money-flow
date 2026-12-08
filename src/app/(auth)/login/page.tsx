@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { AuthSwitchLink } from "@/components/auth/auth-switch-link";
 import { AuthCard, AuthFormSkeleton } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -15,12 +15,9 @@ export default function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link
-            href="/signup"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Create an account
-          </Link>
+          <Suspense fallback={<span>Create an account</span>}>
+            <AuthSwitchLink href="/signup">Create an account</AuthSwitchLink>
+          </Suspense>
         </>
       }
     >

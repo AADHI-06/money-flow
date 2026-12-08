@@ -6,12 +6,23 @@ import { useIdempotencyKey } from "@/components/accounts/use-idempotency-key";
 import { FormField } from "@/components/forms/form-field";
 import { FormMessage } from "@/components/forms/form-message";
 import { Button } from "@/components/ui/button";
+import { ScopeField } from "@/components/workspaces/scope-context";
 import { IDLE } from "@/modules/auth/form-state";
-import { reverseAction } from "@/modules/transactions/actions";
+import { reverseAction, reverseContributionAction } from "@/modules/transactions/actions";
 
 /** Reversal requires an explicit second step and a reason (high-impact action). */
-export function ReverseForm({ journalId }: { journalId: string }) {
-  const [state, formAction, pending] = useActionState(reverseAction, IDLE);
+export function ReverseForm({
+  journalId,
+  contribution = false,
+}: {
+  journalId: string;
+  /** Contributions reverse through reverse_contribution (both sides at once). */
+  contribution?: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(
+    contribution ? reverseContributionAction : reverseAction,
+    IDLE,
+  );
   const { onSubmit, fieldName } = useIdempotencyKey();
   const [open, setOpen] = useState(false);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
@@ -36,9 +47,14 @@ export function ReverseForm({ journalId }: { journalId: string }) {
       <FormMessage state={state} />
       <input type="hidden" name="journalId" value={journalId} />
       <input type="hidden" name={fieldName} defaultValue="" />
+      <ScopeField />
       <p className="text-sm text-muted-foreground">
-        This posts an equal and opposite entry. The original stays in your history, marked
-        as reversed. This cannot be undone.
+        This posts an equal and opposite entry. The original stays in the history, marked
+        as reversed.
+        {contribution
+          ? " If it came from a personal account, that side is reversed too."
+          : ""}{" "}
+        This cannot be undone.
       </p>
       <FormField
         label="Reason"

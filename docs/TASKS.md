@@ -76,37 +76,47 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Handover audit (2026-12-08, `docs/PROJECT_HANDOVER_AUDIT.md`). Fixed
     idempotency-key reuse in `reverse_journal`/`record_refund`
     (`20261208090000_idempotency_target_checks.sql`, applied to dev).
--   [ ] Phase 4: Duo and Group (ADR 0005, accepted 2026-12-08):
-    1. [ ] Migration: enum values (`contribution`, `member_contribution`,
+-   [ ] Phase 4: Duo and Group (ADR 0005, accepted 2026-12-08). Built
+    2026-12-08; awaiting acceptance:
+    1. [x] Migration: enum values (`contribution`, `member_contribution`,
        `contribution_to_shared`).
-    2. [ ] Migration and PGlite tests: `create_shared_workspace`,
+    2. [x] Migration and PGlite tests: `create_shared_workspace`,
        `update_workspace`, `transfer_ownership`, `close_workspace`,
        `leave_workspace`, member directory.
-    3. [ ] Migration and tests: `change_member_role`, `remove_member`.
+    3. [x] Migration and tests: `change_member_role`, `remove_member`.
        Test no self-elevation, rank rules and the Duo limit.
-    4. [ ] Migration and tests: `invitations` table and RPCs. Test single
+    4. [x] Migration and tests: `invitations` table and RPCs. Test single
        use, expiry, revocation, email binding, confirmed email, the Duo
        limit with pending invitations, and concurrent acceptance.
-    5. [ ] Workspace switcher and a workspace-generic ledger context. Add
-       `/duo`, `/group` and `/spaces/[id]` routes, members and settings
-       pages.
-    6. [ ] `/invite/[token]` preview and accept or decline, with rate
-       limits and delivery per Q1.
-    7. [ ] Migration and tests: `ledger_entries.member_id`,
+    5. [x] Workspace switcher and a workspace-generic ledger context
+       (`loadScope`, `loadLedgerContext`). `/duo`, `/group` and
+       `/spaces/[id]` routes (dashboard, accounts, transactions,
+       categories, contributions, members, settings).
+    6. [x] `/invite/[token]` preview and accept or decline: copy-link
+       delivery (Q1), `no-referrer`, invitation rate limits, and `next`
+       kept through sign-in and sign-up.
+    7. [x] Migration and tests: `ledger_entries.member_id`,
        `record_contribution`, `reverse_contribution` and
-       `contributions_by_member`. Include invariant tests: no income or
-       expense, both sides balanced, pair reversal.
-    8. [ ] Shared dashboard and combined `/overview` with separated
-       totals.
-    9. [ ] Migration and tests: realtime policy and notification
-       triggers; client refresh component.
-    10. [ ] Acceptance: A/B/C security matrix, `test:db:remote`, two-user
-        E2E, and doc updates.
--   [ ] Duo and Group workspaces.
--   [ ] Email and link invitations.
--   [ ] Pooled accounts and contributions.
+       `contributions_by_member`, with invariant tests (no income or
+       expense, both sides balanced, pair reversal). Contribution form and
+       reversal in the UI.
+    8. [x] Shared dashboard (pooled balances, monthly flow, contributions
+       by member) and combined `/overview` with a separate card per
+       workspace and no cross-workspace totals.
+    9. [x] Migration and tests: realtime policy and notification
+       triggers; client refresh component (private channel, debounced
+       refresh, refresh on reconnect).
+    10. [ ] Acceptance:
+        - [x] `test:db:remote` passes.
+        - [x] Single-user shared-space E2E.
+        - [ ] Two-user E2E. Needs `E2E_USER2_EMAIL` and
+          `E2E_USER2_PASSWORD` for a second confirmed dev user.
+        - [ ] Your acceptance review.
+-   [x] Duo and Group workspaces (Phase 4, pending acceptance).
+-   [x] Link invitations (Phase 4; email delivery deferred, ADR 0005 Q1).
+-   [x] Pooled accounts and contributions (Phase 4, pending acceptance).
 -   [ ] Expense splitting and settlements.
--   [ ] Realtime shared updates.
+-   [x] Realtime shared updates (Phase 4, pending acceptance).
 -   [ ] Budgets and savings.
 -   [ ] CSV import/export.
 -   [ ] Analytics and manual investments.

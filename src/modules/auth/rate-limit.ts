@@ -7,7 +7,8 @@ import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Application-level rate limits for auth endpoints (docs/SECURITY.md §2).
+ * Application-level rate limits for auth and invitation endpoints
+ * (docs/SECURITY.md §2).
  * Backed by public.consume_rate_limit (service-role only). Identifiers are
  * SHA-256 hashed before leaving the server.
  */
@@ -18,6 +19,11 @@ export const AUTH_RATE_LIMITS = {
   "password_reset:ip": { limit: 5, windowSeconds: 60 * 60 },
   "password_reset:email": { limit: 3, windowSeconds: 60 * 60 },
   "password_update:user": { limit: 5, windowSeconds: 15 * 60 },
+  // Phase 4 (ADR 0005): shared workspaces and invitations.
+  "workspace_create:user": { limit: 10, windowSeconds: 60 * 60 },
+  "invite_create:user": { limit: 30, windowSeconds: 60 * 60 },
+  "invite_respond:user": { limit: 20, windowSeconds: 15 * 60 },
+  "invite_respond:ip": { limit: 60, windowSeconds: 15 * 60 },
 } as const;
 
 export type RateLimitRule = keyof typeof AUTH_RATE_LIMITS;

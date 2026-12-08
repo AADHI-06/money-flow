@@ -15,6 +15,7 @@ export const EVENT_TYPES = [
   "adjustment",
   "reversal",
   "refund",
+  "contribution",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -32,6 +33,7 @@ export const EVENT_LABELS: Record<EventType, string> = {
   adjustment: "Adjustment",
   reversal: "Reversal",
   refund: "Refund",
+  contribution: "Contribution",
 };
 
 /**
@@ -41,6 +43,7 @@ export const EVENT_LABELS: Record<EventType, string> = {
  * - "expense": recognized expense
  * - "refund": reduces expense
  * - "movement": moves value between your own accounts (not income/expense)
+ *   or funds a shared pool (a contribution is funding, never income/expense)
  * - "correction": opening balance, adjustment or reversal
  */
 export type EventEffect = "income" | "expense" | "refund" | "movement" | "correction";
@@ -59,6 +62,7 @@ export const EVENT_EFFECT: Record<EventType, EventEffect> = {
   adjustment: "correction",
   reversal: "correction",
   refund: "refund",
+  contribution: "movement",
 };
 
 /** Sign shown next to the amount in lists (text, not just colour). */
@@ -78,7 +82,13 @@ export function canReverse(
   status: "posted" | "reversed",
   hasActiveRefunds: boolean,
 ): boolean {
-  return status === "posted" && event !== "reversal" && !hasActiveRefunds;
+  // Contributions are reversed as a pair by reverse_contribution (ADR 0005).
+  return (
+    status === "posted" &&
+    event !== "reversal" &&
+    event !== "contribution" &&
+    !hasActiveRefunds
+  );
 }
 
 /** Entry kinds offered in the "Add transaction" form. */

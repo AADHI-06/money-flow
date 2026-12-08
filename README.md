@@ -262,7 +262,20 @@ docs/
 
   Details are in ADR 0004.
 
-Duo and Group workspaces arrive in Phase 4. See `docs/TASKS.md`.
+- **Phase 4 (Duo and Group)** is built and awaiting acceptance (ADR 0005).
+  It covers:
+  - creating Duo and Group spaces, renaming, transferring ownership,
+    leaving and closing (closed spaces stay readable)
+  - members and roles with rank rules, and single-use invitation links
+    that you copy and send yourself
+  - pooled shared accounts and the full ledger inside each space
+  - contributions, optionally from one of your Personal accounts (both
+    sides recorded and reversed together; never income)
+  - a dashboard per space, a workspace switcher and a combined overview
+    with no cross-workspace totals
+  - near-real-time refresh over private Realtime Broadcast channels
+
+  Expense splitting and settlements come later. See `docs/TASKS.md`.
 
 ### Money handling
 

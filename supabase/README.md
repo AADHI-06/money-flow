@@ -69,6 +69,25 @@ The invariant triggers run as `SECURITY DEFINER`, so they always evaluate agains
 - Every mutation goes through trusted `SECURITY DEFINER` functions. Phase 4 adds the shared-workspace and invitation functions.
 - RLS helpers (`private.is_active_member`, `private.has_workspace_role`) only answer questions about `auth.uid()`.
 
+## Implemented model (Phase 4: shared workspaces, see ADR 0005)
+
+| Object                              | Notes                                                                                                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Workspace RPCs                      | `create_shared_workspace` (idempotent), `update_workspace`, `transfer_ownership` (old owner becomes admin), `close_workspace` (revokes pending invitations), `leave_workspace` (owners transfer first).            |
+| Member RPCs                         | `change_member_role`, `remove_member`. Nobody acts on themselves or on an equal or higher rank; owner is never assignable. `workspace_member_directory` returns names and roles, never emails.                     |
+| `invitations`                       | Hashed single-use tokens (SHA-256 of 244 random bits), 7-day expiry, optional email binding to a confirmed address. One outcome per row; one open invitation per email; Duo counting includes pending invitations. |
+| Invitation RPCs                     | `create_invitation`, `revoke_invitation`, `resend_invitation` (new token), `preview_invitation`, `accept_invitation`, `decline_invitation`. The raw token is returned once and never stored.                       |
+| `ledger_entries.member_id`          | Required on `member_contribution` lines; the member must belong to the workspace.                                                                                                                                  |
+| `journal_entries.linked_journal_id` | On the Personal side of a contribution only, pointing at the shared journal. Immutable.                                                                                                                            |
+| `record_contribution`               | Shared journal (Dr pooled account, Cr `member_contribution`) plus, with a source account, a Personal journal (Dr `contribution_to_shared`, Cr source). Never income or expense.                                    |
+| `reverse_contribution`              | Reverses both sides together. Linked contributions: contributor only (Q2).                                                                                                                                         |
+| `contributions_by_member`           | `SECURITY INVOKER` net totals per member.                                                                                                                                                                          |
+| Realtime                            | Private Broadcast topic `workspace:<id>` with a SELECT-only policy for active members. Triggers send `{entity, op}` only and never fail the write.                                                                 |
+
+Hosted Realtime creates the daily `realtime.messages` partitions when the
+service starts. After a paused project is restored, broadcasts are dropped
+(by design, without failing writes) until a client connects to Realtime.
+
 ## Rules for new migrations
 
 - Enable RLS on every table exposed through the API, and **explicitly revoke**

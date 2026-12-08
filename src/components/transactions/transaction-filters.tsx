@@ -13,15 +13,17 @@ export function TransactionFilters({
   filters,
   accounts,
   categories,
+  base = "",
 }: {
   filters: Filters;
   accounts: AccountOption[];
   categories: CategoryOption[];
+  base?: string;
 }) {
   return (
     <form
       method="get"
-      action="/transactions"
+      action={`${base}/transactions`}
       role="search"
       aria-label="Filter transactions"
       className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-6"
@@ -111,7 +113,7 @@ export function TransactionFilters({
           Apply filters
         </Button>
         <Link
-          href="/transactions"
+          href={`${base}/transactions`}
           className={buttonVariants({ variant: "ghost", className: "h-9" })}
         >
           Clear

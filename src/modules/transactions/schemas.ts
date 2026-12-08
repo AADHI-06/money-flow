@@ -184,3 +184,18 @@ export function parseTransactionFilters(
 export function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
+
+/**
+ * A member's contribution into a pooled shared account (ADR 0005 §5). With a
+ * source account the money also leaves the contributor's Personal account;
+ * without one only the shared side is recorded (e.g. cash handed over).
+ */
+export const contributionSchema = z.object({
+  poolAccountId: uuid("Choose the shared account."),
+  amount: amount("an amount"),
+  date: common.date,
+  description: common.description,
+  sourceAccountId: optionalUuid,
+  contributorId: optionalUuid,
+  idempotencyKey: common.idempotencyKey,
+});

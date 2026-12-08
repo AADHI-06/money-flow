@@ -16,8 +16,8 @@ test.skip(
 const ROUTES = [
   { path: "/overview", heading: "Combined Overview", context: "All workspaces" },
   { path: "/personal", heading: "Personal Dashboard", context: "Personal" },
-  { path: "/duo", heading: "Duo Dashboard", context: "Duo" },
-  { path: "/group", heading: "Group Dashboard", context: "Group" },
+  { path: "/duo", heading: "Duo", context: "Duo" },
+  { path: "/group", heading: "Group", context: "Group" },
   { path: "/accounts", heading: "Accounts", context: "Personal" },
   { path: "/transactions", heading: "Transactions", context: "Personal" },
   { path: "/budgets", heading: "Budgets", context: "Active workspace" },
@@ -45,7 +45,13 @@ test("shows the provisioned Personal workspace", async ({ page, isMobile }) => {
     container = page.getByRole("dialog", { name: "Navigation" });
   }
   await expect(container.getByText("Personal workspace")).toBeVisible();
-  await expect(container.getByText("1 workspace available")).toBeAttached();
+  // The switcher names the current workspace (Personal outside /spaces).
+  const switcher = container.getByRole("button", {
+    name: /^Switch workspace\. Current:/,
+  });
+  await switcher.click();
+  await expect(page.getByRole("menuitem", { name: "New Duo" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Personal" })).toBeVisible();
 });
 
 test("signed-in users are sent from sign-in to the overview", async ({ page }) => {
@@ -118,7 +124,7 @@ test.describe("mobile navigation", () => {
   test("menu sheet closes after navigating", async ({ page }) => {
     await page.getByRole("button", { name: "Open navigation" }).click();
     const sheet = page.getByRole("dialog", { name: "Navigation" });
-    await sheet.getByRole("link", { name: "Group Dashboard" }).click();
+    await sheet.getByRole("link", { name: "Group", exact: true }).click();
     await expect(page).toHaveURL(/\/group$/);
     await expect(sheet).toBeHidden();
   });

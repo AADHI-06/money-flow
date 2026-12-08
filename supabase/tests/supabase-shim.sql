@@ -76,6 +76,12 @@ create function realtime.send(payload jsonb, event text, topic text, private boo
 returns void
 language sql
 as $$
-  insert into realtime.messages (payload, event, topic, private, extension)
-  values (payload, event, topic, private, 'broadcast');
+  -- Like the hosted function: the message id is added to object payloads.
+  with m as (select gen_random_uuid() as id)
+  insert into realtime.messages (id, payload, event, topic, private, extension)
+  select m.id,
+         case when jsonb_typeof(payload) <> 'object' or payload ? 'id' then payload
+              else jsonb_set(payload, '{id}', to_jsonb(m.id)) end,
+         event, topic, private, 'broadcast'
+  from m;
 $$;

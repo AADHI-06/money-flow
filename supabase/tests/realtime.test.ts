@@ -54,7 +54,17 @@ describe("realtime broadcasts", () => {
       expect(messages.length).toBeGreaterThan(0);
       for (const m of messages) {
         expect(m.event).toBe("change");
-        expect(Object.keys(m.payload).sort()).toEqual(["entity", "op"]);
+        // Hosted realtime.send adds the broadcast's own message id.
+        const { id, ...rest } = m.payload;
+        expect(Object.keys(rest).sort()).toEqual(["entity", "op"]);
+        if (id !== undefined) {
+          const [stored] = await db.rows<{ n: number }>(
+            "postgres",
+            "select count(*)::int as n from realtime.messages where id::text = $1",
+            [String(id)],
+          );
+          expect(stored!.n).toBe(1);
+        }
       }
       expect(messages.map((m) => m.payload.entity)).toContain("accounts");
     }

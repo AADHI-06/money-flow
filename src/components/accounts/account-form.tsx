@@ -17,6 +17,7 @@ import {
 import { IDLE } from "@/modules/auth/form-state";
 
 import { useIdempotencyKey } from "./use-idempotency-key";
+import { ScopeField } from "@/components/workspaces/scope-context";
 
 const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30";
@@ -42,6 +43,7 @@ export function AccountForm({ today }: { today: string }) {
     >
       <FormMessage state={state} />
       <input type="hidden" name={fieldName} defaultValue="" />
+      <ScopeField />
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={typeId}>Account type</Label>

@@ -24,6 +24,7 @@ import {
   type InstrumentOption,
   orderedCategoryOptions,
 } from "./options";
+import { ScopeField, useScope } from "@/components/workspaces/scope-context";
 
 interface TransactionFormProps {
   accounts: AccountOption[];
@@ -42,6 +43,7 @@ export function TransactionForm({
 }: TransactionFormProps) {
   const [state, formAction, pending] = useActionState(createTransactionAction, IDLE);
   const { onSubmit, fieldName } = useIdempotencyKey();
+  const { base } = useScope();
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   const values = state.status === "error" ? state.values : undefined;
   const [type, setType] = useState<EntryType>(
@@ -78,6 +80,7 @@ export function TransactionForm({
     >
       <FormMessage state={state} />
       <input type="hidden" name={fieldName} defaultValue="" />
+      <ScopeField />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">Type</legend>
@@ -112,7 +115,7 @@ export function TransactionForm({
             ? ` and ${config.to.types.map((t) => ACCOUNT_TYPE_LABELS[t].toLowerCase()).join(" or ")}`
             : ""}{" "}
           accounts for this.{" "}
-          <a href="/accounts/new" className="underline underline-offset-4">
+          <a href={`${base}/accounts/new`} className="underline underline-offset-4">
             Add an account
           </a>
           .

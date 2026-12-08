@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ScopeField } from "@/components/workspaces/scope-context";
 
 /**
  * Two-step confirmation for high-impact actions (docs/UI_UX_GUIDELINES.md §5).
@@ -46,6 +47,7 @@ export function ConfirmActionButton({
       aria-label={`Confirm: ${label} ${itemName}`}
     >
       <input type="hidden" name="id" value={id} />
+      <ScopeField />
       <span className="text-xs text-muted-foreground">{description}</span>
       <Button type="submit" variant="destructive" size="sm">
         {confirmLabel}

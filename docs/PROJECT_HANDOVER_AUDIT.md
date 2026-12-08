@@ -350,3 +350,20 @@ Then build it in small, verifiable tasks:
   applied to the dev project after your approval.
 - Wrote this report.
 - Initialised git.
+
+## Follow-up: Phase 4 (2026-12-08)
+
+The continuation plan in §E was followed through Phase 4 (ADR 0005,
+accepted 2026-12-08):
+
+- Four migrations (`20261208100000`–`20261208100300`) were applied to the
+  dev project with approval. `db:inspect` is clean.
+- `test:db:remote` passes: 202 passed, 2 skipped. The first remote run
+  failed for an environmental reason. The restored project's Realtime
+  service had not created its `realtime.messages` partitions yet, so
+  broadcasts were dropped. Writes did not fail, as designed. One test
+  also assumed the payload had no `id`; the hosted function adds the
+  message's own id. The test and the PGlite shim now match the hosted
+  behaviour.
+- The app layer is built on a workspace-generic scope. Status and the
+  remaining acceptance items are in `docs/TASKS.md`.

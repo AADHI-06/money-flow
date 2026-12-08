@@ -48,9 +48,15 @@ const INSTRUMENT_LABELS: Record<InstrumentView["type"], string> = {
 export function AccountList({
   accounts,
   instruments,
+  base = "",
+  canManage = true,
 }: {
   accounts: AccountView[];
   instruments: InstrumentView[];
+  /** URL prefix of the workspace's screens ("" for Personal). */
+  base?: string;
+  /** Owners and admins manage accounts; others only see them. */
+  canManage?: boolean;
 }) {
   const active = accounts.filter((a) => a.status === "active");
   const archived = accounts.filter((a) => a.status === "archived");
@@ -76,6 +82,8 @@ export function AccountList({
                   instruments={instruments.filter(
                     (i) => i.linkedAccountId === account.id,
                   )}
+                  base={base}
+                  canManage={canManage}
                 />
               ))}
             </ul>
@@ -125,9 +133,13 @@ function BalanceText({ account }: { account: AccountView }) {
 function AccountRow({
   account,
   instruments,
+  base,
+  canManage,
 }: {
   account: AccountView;
   instruments: InstrumentView[];
+  base: string;
+  canManage: boolean;
 }) {
   const availableCredit =
     account.type === "credit_card" && account.creditLimitPaise !== null
@@ -166,35 +178,41 @@ function AccountRow({
                 {INSTRUMENT_LABELS[instrument.type]}: {instrument.label}
                 {instrument.last4 ? ` ••${instrument.last4}` : ""}
               </Badge>
-              <ConfirmActionButton
-                action={archiveInstrumentAction}
-                id={instrument.id}
-                label="Remove"
-                confirmLabel="Remove"
-                description="Past payments keep their history."
-                itemName={instrument.label}
-              />
+              {canManage ? (
+                <ConfirmActionButton
+                  action={archiveInstrumentAction}
+                  id={instrument.id}
+                  label="Remove"
+                  confirmLabel="Remove"
+                  description="Past payments keep their history."
+                  itemName={instrument.label}
+                />
+              ) : null}
             </div>
           ))}
-          <Link
-            href={`/accounts/payment-methods/new?account=${account.id}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Link UPI or debit card
-          </Link>
+          {canManage ? (
+            <Link
+              href={`${base}/accounts/payment-methods/new?account=${account.id}`}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              Link UPI or debit card
+            </Link>
+          ) : null}
         </div>
       ) : null}
 
-      <div className="flex justify-end">
-        <ConfirmActionButton
-          action={archiveAccountAction}
-          id={account.id}
-          label="Archive"
-          confirmLabel="Archive account"
-          description="No new entries. History and balance are kept."
-          itemName={account.name}
-        />
-      </div>
+      {canManage ? (
+        <div className="flex justify-end">
+          <ConfirmActionButton
+            action={archiveAccountAction}
+            id={account.id}
+            label="Archive"
+            confirmLabel="Archive account"
+            description="No new entries. History and balance are kept."
+            itemName={account.name}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }

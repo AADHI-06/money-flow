@@ -109,7 +109,8 @@ export async function signUpAction(
     email,
     password,
     options: {
-      emailRedirectTo: confirmUrl("/overview"),
+      // Keeps an invitation link (or other safe path) across email confirmation.
+      emailRedirectTo: confirmUrl(safeRedirectPath(field(formData, "next"))),
       data: displayName ? { display_name: displayName } : {},
     },
   });

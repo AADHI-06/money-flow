@@ -7,10 +7,18 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   context?: WorkspaceContext;
+  /** Names the workspace next to its context, e.g. a Duo's name. */
+  contextDetail?: string;
   actions?: ReactNode;
 }
 
-export function PageHeader({ title, description, context, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  context,
+  contextDetail,
+  actions,
+}: PageHeaderProps) {
   return (
     <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex flex-col gap-2">
@@ -18,6 +26,7 @@ export function PageHeader({ title, description, context, actions }: PageHeaderP
           <Badge variant="outline" className="text-muted-foreground">
             <span className="sr-only">Workspace context: </span>
             {WORKSPACE_CONTEXT_LABELS[context]}
+            {contextDetail ? ` · ${contextDetail}` : ""}
           </Badge>
         ) : null}
         <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">

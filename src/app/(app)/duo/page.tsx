@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { RoutePlaceholder } from "@/components/common/route-placeholder";
+import { ScreenSkeleton } from "@/components/screens/scoped";
+import { SpacesListScreen } from "@/components/screens/space-screens";
 import { getRoute } from "@/config/navigation";
 
 const route = getRoute("/duo");
 
 export const metadata: Metadata = { title: route.label, description: route.description };
 
-export default function DuoDashboardPage() {
-  return <RoutePlaceholder route={route} />;
+export default function DuoSpacesPage({ searchParams }: PageProps<"/duo">) {
+  return (
+    <Suspense fallback={<ScreenSkeleton />}>
+      <Spaces searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Spaces({ searchParams }: Pick<PageProps<"/duo">, "searchParams">) {
+  return <SpacesListScreen type="duo" flags={await searchParams} />;
 }

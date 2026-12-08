@@ -20,10 +20,13 @@ export function TransactionList({
   rows,
   accountNames,
   categoryNames,
+  base = "",
 }: {
   rows: TransactionRow[];
   accountNames: Map<string, string>;
   categoryNames: Map<string, string>;
+  /** URL prefix of the workspace's screens ("" for Personal). */
+  base?: string;
 }) {
   return (
     <ul className="divide-y rounded-xl border bg-card" aria-label="Transactions">
@@ -35,7 +38,7 @@ export function TransactionList({
         return (
           <li key={tx.id}>
             <Link
-              href={`/transactions/${tx.id}`}
+              href={`${base}/transactions/${tx.id}`}
               className="flex items-center justify-between gap-4 px-4 py-3 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <div className="min-w-0">
