@@ -250,8 +250,7 @@ docs/
 - **Phase 1 (identity and security)** is accepted.
 - **Phase 2 (accounts and ledger)** is accepted. The accounting model is in
   ADR 0003.
-- **Phase 3 (personal transactions and dashboard)** is implemented, verified
-  on the dev project, and awaiting review. It covers:
+- **Phase 3 (personal transactions and dashboard)** is accepted (2026-12-08). It covers:
   - recording every event type from the UI (expense, income, transfer, card
     payment, loans, investments)
   - built-in and custom categories

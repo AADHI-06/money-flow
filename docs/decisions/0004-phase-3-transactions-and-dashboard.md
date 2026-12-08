@@ -1,6 +1,6 @@
 # 0004: Phase 3 categories, refunds, transaction listing, and dashboard
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, with Phase 3 approval)
 - **Date:** 2026-11-25
 - **Area:** database, accounting
 
