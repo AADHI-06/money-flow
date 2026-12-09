@@ -24,4 +24,4 @@ summarised in `docs/DECISIONS.md`.
 | [0004](0004-phase-3-transactions-and-dashboard.md) | Phase 3 categories, refunds, transactions, dashboard  | Accepted |
 | [0005](0005-phase-4-shared-workspaces.md)          | Phase 4 shared workspaces, invitations, contributions | Accepted |
 | [0006](0006-phase-5-splits-and-settlements.md)     | Phase 5 splits, member balances, settlements          | Accepted |
-| [0007](0007-phase-6-budgets-and-savings.md)        | Phase 6 budgets, savings goals                        | Proposed |
+| [0007](0007-phase-6-budgets-and-savings.md)        | Phase 6 budgets, savings goals                        | Accepted |

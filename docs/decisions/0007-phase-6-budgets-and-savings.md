@@ -1,6 +1,6 @@
 # 0007: Phase 6 budgets and savings goals
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, with Q1–Q5 answered as recommended)
 - **Date:** 2026-12-09
 - **Area:** accounting, database, reporting, shared workspaces
 
@@ -180,7 +180,12 @@ amount, date, note, key)` posts an ordinary `transfer` journal: debit
 - **Navigation:** "Budgets" is enabled, "Savings" is added, and the space
   tab bar gains "Budgets" and "Savings".
 
-## Open questions
+## Resolved questions
+
+Approved on 2026-12-09: **Q1 (a)**, **Q2 (a)**, **Q3 (a)**, **Q4 (a)** and
+**Q5 (a)**. The options as proposed are kept below for the record.
+
+### Options as proposed
 
 - **Q1. Reversed transactions in budgets.**
   - **Option (a), leave both out (recommended).** A reversed transaction

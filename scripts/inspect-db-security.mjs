@@ -143,6 +143,17 @@ const expectedAuthExec = new Set([
   "public.record_settlement",
   "public.link_settlement_account",
   "public.reverse_settlement",
+  // Phase 6: budgets and savings goals (ADR 0007).
+  "public.create_budget",
+  "public.update_budget",
+  "public.archive_budget",
+  "public.budget_progress",
+  "public.create_goal",
+  "public.update_goal",
+  "public.set_goal_status",
+  "public.deposit_to_goal",
+  "public.withdraw_from_goal",
+  "public.savings_goal_progress",
 ]);
 for (const f of fns) {
   const name = `${f.schema}.${f.function}`;

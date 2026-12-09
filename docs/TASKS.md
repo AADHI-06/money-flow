@@ -147,7 +147,10 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Expense splitting and settlements (Phase 5).
 -   [x] Realtime shared updates (Phase 4).
 -   [ ] Budgets and savings (Phase 6).
-    -   [ ] ADR 0007 Proposed (2026-12-09), awaiting approval. No code yet.
+    -   [x] ADR 0007 accepted (2026-12-09, Q1–Q5 as recommended).
+    -   [x] Migration `20261209090000_budgets_and_savings.sql` and DB tests (19, local).
+    -   [ ] Apply the migration to dev (awaiting approval).
+    -   [ ] App layer: routes, forms, dashboard cards, E2E.
 -   [ ] CSV import/export.
 -   [ ] Analytics and manual investments.
 
