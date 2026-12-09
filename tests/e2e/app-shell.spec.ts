@@ -20,7 +20,8 @@ const ROUTES = [
   { path: "/group", heading: "Group", context: "Group" },
   { path: "/accounts", heading: "Accounts", context: "Personal" },
   { path: "/transactions", heading: "Transactions", context: "Personal" },
-  { path: "/budgets", heading: "Budgets", context: "Active workspace" },
+  { path: "/budgets", heading: "Budgets", context: "Personal" },
+  { path: "/savings", heading: "Savings goals", context: "Personal" },
   { path: "/investments", heading: "Investments", context: "Active workspace" },
 ] as const;
 
