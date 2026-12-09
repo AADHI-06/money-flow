@@ -27,4 +27,4 @@ summarised in `docs/DECISIONS.md`.
 | [0007](0007-phase-6-budgets-and-savings.md)        | Phase 6 budgets, savings goals                        | Accepted |
 | [0008](0008-phase-7-csv-import-export.md)          | Phase 7 CSV import and export                         | Accepted |
 | [0009](0009-phase-8-analytics-and-investments.md)  | Phase 8 analytics and manual investments              | Accepted |
-| [0010](0010-phase-10-production-readiness.md)      | Phase 10 production readiness                         | Proposed |
+| [0010](0010-phase-10-production-readiness.md)      | Phase 10 production readiness                         | Accepted |

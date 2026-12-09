@@ -1,6 +1,6 @@
 # 0010: Phase 10 production readiness
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, with Q1–Q8 answered as recommended)
 - **Date:** 2026-12-09
 - **Area:** deployment, security, operations, privacy
 
@@ -267,7 +267,12 @@ before go-live:
 - multi-factor authentication
 - native apps
 
-## Open questions
+## Resolved questions
+
+Approved on 2026-12-09: **Q1 (a)** to **Q8 (a)**, all as recommended. The
+options as proposed are kept below for the record.
+
+### Options as proposed
 
 - **Q1. Region for staging and production.**
   - **Option (a), Mumbai (`ap-south-1`), with Vercel functions in

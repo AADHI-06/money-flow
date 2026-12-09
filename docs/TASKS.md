@@ -174,7 +174,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 
 ## Release
 
--   [ ] ADR 0010 (Phase 10 production readiness) Proposed (2026-12-09), awaiting approval. No code yet.
+-   [x] ADR 0010 (Phase 10 production readiness) accepted (2026-12-09, Q1–Q8 as recommended).
 -   [ ] Security review.
 -   [ ] Accessibility review.
 -   [ ] Backup/restore test.

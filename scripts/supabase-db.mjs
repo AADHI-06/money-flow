@@ -1,18 +1,25 @@
 #!/usr/bin/env node
 /**
- * Runs a Supabase CLI database command against SUPABASE_DB_URL from
- * .env.local, without passing the connection string through a shell and with
- * it redacted from all output.
+ * Runs a Supabase CLI database command against the chosen target's
+ * SUPABASE_DB_URL, without passing the connection string through a shell and
+ * with it redacted from all output (ADR 0010 §2).
  *
- *   node --env-file=.env.local scripts/supabase-db.mjs push --dry-run
- *   node --env-file=.env.local scripts/supabase-db.mjs push
- *   node --env-file=.env.local scripts/supabase-db.mjs types   # writes src/types/database.ts
+ *   node scripts/supabase-db.mjs push --target dev --dry-run
+ *   node scripts/supabase-db.mjs push --target staging --yes
+ *   node scripts/supabase-db.mjs push --target prod --confirm prod --yes
+ *   node scripts/supabase-db.mjs types --target dev   # writes src/types/database.ts
  *
- * Use a DEVELOPMENT database only. Refuses to run without SUPABASE_DB_URL.
+ * Only push, lint, diff, dump and types are allowed: nothing that resets or
+ * seeds a database.
  */
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+import { selectTarget } from "./db-target.mjs";
+
+const [subcommand, ...argv] = process.argv.slice(2);
+const { rest } = selectTarget(argv);
 
 const rawDbUrl = process.env.SUPABASE_DB_URL;
 if (!rawDbUrl) {
@@ -36,7 +43,6 @@ function normalizeDbUrl(url) {
 const dbUrl = normalizeDbUrl(rawDbUrl);
 const typesFile = fileURLToPath(new URL("../src/types/database.ts", import.meta.url));
 
-const [subcommand, ...rest] = process.argv.slice(2);
 const allowed = new Set(["push", "lint", "diff", "dump", "types"]);
 if (!allowed.has(subcommand)) {
   console.error(`Unsupported subcommand. Use one of: ${[...allowed].join(", ")}`);

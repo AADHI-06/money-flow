@@ -21,9 +21,9 @@
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
-    "db:types": "node --env-file=.env.local scripts/supabase-db.mjs types && prettier --write src/types/database.ts",
-    "db:push": "node --env-file=.env.local scripts/supabase-db.mjs push",
-    "db:inspect": "node --env-file=.env.local scripts/inspect-db-security.mjs",
+    "db:types": "node scripts/supabase-db.mjs types --target dev && prettier --write src/types/database.ts",
+    "db:push": "node scripts/supabase-db.mjs push",
+    "db:inspect": "node scripts/inspect-db-security.mjs",
     "test:db:remote": "node scripts/test-db-remote.mjs",
     "test:e2e:dev": "node scripts/test-e2e-dev.mjs"
   },

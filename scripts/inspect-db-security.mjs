@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /**
- * Read-only security inspection of the development database in
- * SUPABASE_DB_URL: RLS flags, API-role table grants, function EXECUTE
+ * Read-only security inspection of the target database (--target dev,
+ * staging or prod; see scripts/db-target.mjs): RLS flags, API-role table grants, function EXECUTE
  * privileges, SECURITY DEFINER search_path, and leftover test data.
  *
- *   node --env-file=.env.local scripts/inspect-db-security.mjs
+ *   node scripts/inspect-db-security.mjs --target dev
  */
 import pg from "pg";
+
+import { selectTarget } from "./db-target.mjs";
+
+selectTarget(process.argv.slice(2));
 
 const raw = process.env.SUPABASE_DB_URL;
 if (!raw) {
