@@ -98,6 +98,10 @@ class RemoteBackend implements Backend {
       ssl: { rejectUnauthorized: false },
     });
     await client.connect();
+    // If the network drops mid-run, the pooler can keep this session open
+    // "idle in transaction", holding locks that stall later test files and
+    // the dev app. Let Postgres end such an abandoned session by itself.
+    await client.query("set idle_in_transaction_session_timeout = '2min'");
     await client.query("begin");
     return new RemoteBackend(client);
   }

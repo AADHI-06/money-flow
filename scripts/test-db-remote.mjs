@@ -17,7 +17,19 @@ const vitest = fileURLToPath(
 );
 const result = spawnSync(
   process.execPath,
-  [vitest, "run", "supabase/tests", "--no-file-parallelism", ...rest],
+  [
+    vitest,
+    "run",
+    // Run the given test files, or the whole folder when none are named.
+    ...(rest.some((arg) => !arg.startsWith("-")) ? [] : ["supabase/tests"]),
+    "--no-file-parallelism",
+    // Every query is a network round trip to the hosted database, so the
+    // longer scenarios take far more than the 30 s that suits PGlite. A
+    // test that times out keeps querying on the shared connection and breaks
+    // the tests after it, so give remote runs plenty of room.
+    "--testTimeout=300000",
+    ...rest,
+  ],
   { stdio: "inherit", env: { ...process.env, DB_TEST_TARGET: "remote" } },
 );
 process.exit(result.status ?? 1);
