@@ -174,12 +174,15 @@ const expectedAuthExec = new Set([
   "public.record_holding_income",
   "public.adjust_holding",
   "public.add_valuation",
+  // Phase 10 (ADR 0010 §7)
+  "public.delete_my_account",
   "public.holding_positions",
   "public.analytics_flows",
   "public.analytics_by_category",
   "public.analytics_by_account",
   "public.net_worth_series",
   "private.check_range",
+  "private.purge_allowed",
 ]);
 for (const f of fns) {
   const name = `${f.schema}.${f.function}`;
