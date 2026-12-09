@@ -47,10 +47,9 @@ export function WorkspaceSwitcher({ workspaces }: { workspaces: SwitcherWorkspac
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className="flex w-full items-center gap-3 rounded-lg border bg-background px-3 py-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
-        aria-label={`Switch workspace. Current: ${current?.name ?? "Personal"}`}
-      >
+      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg border bg-background px-3 py-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50">
+        {/* Named by its text, so the name contains the visible label (WCAG 2.5.3). */}
+        <span className="sr-only">Switch workspace. Current: </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-xs text-muted-foreground">
             {WORKSPACE_CONTEXT_LABELS[current?.type ?? "personal"]} workspace

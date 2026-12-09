@@ -68,12 +68,12 @@ export default defineConfig({
     // Signed-out flows: no stored session.
     {
       name: "desktop-chromium",
-      testMatch: /auth-guest\.spec\.ts/,
+      testMatch: /(auth-guest|a11y-guest)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "mobile-chromium",
-      testMatch: /auth-guest\.spec\.ts/,
+      testMatch: /(auth-guest|a11y-guest)\.spec\.ts/,
       use: { ...devices["Pixel 7"] },
     },
 
@@ -81,14 +81,14 @@ export default defineConfig({
     {
       name: "desktop-signed-in",
       testMatch:
-        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports|investments-analytics|account)\.spec\.ts/,
+        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports|investments-analytics|account|a11y)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: SIGNED_IN_STATE },
     },
     {
       name: "mobile-signed-in",
       testMatch:
-        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports|investments-analytics|account)\.spec\.ts/,
+        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports|investments-analytics|account|a11y)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Pixel 7"], storageState: SIGNED_IN_STATE },
     },

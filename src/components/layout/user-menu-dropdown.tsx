@@ -33,16 +33,15 @@ export function UserMenuDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full"
-            aria-label="Account menu"
-          />
-        }
+        render={<Button variant="ghost" size="icon" className="rounded-full" />}
       >
-        <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+        {/* The name comes from text, not aria-label, so the decorative initials
+            never conflict with it (WCAG 2.5.3). */}
+        <span className="sr-only">Account menu</span>
+        <span
+          aria-hidden
+          className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
+        >
           {initials(displayName, email)}
         </span>
       </DropdownMenuTrigger>
