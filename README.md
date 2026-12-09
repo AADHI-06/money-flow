@@ -285,8 +285,8 @@ docs/
     own Personal side (never income or expense)
   - reversal of split expenses (both sides) and settlements
 
-- **Phase 6 (budgets and savings goals)** is built (ADR 0007) and awaiting
-  acceptance. It covers:
+- **Phase 6 (budgets and savings goals)** is built and accepted (2026-12-09,
+  ADR 0007). It covers:
   - monthly and one-off budgets, Personal and shared, with an overall limit
     and category limits (a main category includes its subcategories)
   - used, remaining and utilization worked out from expense lines only, so

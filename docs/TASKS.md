@@ -146,7 +146,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
           `E2E_USER2_EMAIL` and `E2E_USER2_PASSWORD`).
 -   [x] Expense splitting and settlements (Phase 5).
 -   [x] Realtime shared updates (Phase 4).
--   [ ] Budgets and savings (Phase 6).
+-   [x] Budgets and savings (Phase 6, accepted 2026-12-09).
     -   [x] ADR 0007 accepted (2026-12-09, Q1–Q5 as recommended).
     -   [x] Migration `20261209090000_budgets_and_savings.sql` and DB tests (19, local).
     -   [x] Migration applied to dev with approval (2026-12-09);
@@ -157,7 +157,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
         history; dashboard Budgets and Savings goals cards; space tabs.
     -   [x] Unit tests (`tests/unit/budgets.test.ts`) and E2E
         (`tests/e2e/budgets-savings.spec.ts`).
-    -   [ ] Acceptance review.
+    -   [x] Acceptance review (accepted 2026-12-09).
 -   [ ] CSV import/export.
 -   [ ] Analytics and manual investments.
 
