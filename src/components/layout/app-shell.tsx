@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
 import { BottomNav } from "./bottom-nav";
+import { IosInstallHint } from "./ios-install-hint";
 
 /**
  * Responsive application frame:
@@ -25,8 +26,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 outline-none md:pb-10 lg:px-8 lg:pt-8"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:pb-10 lg:px-8 lg:pt-8"
         >
+          <IosInstallHint />
           {children}
         </main>
       </div>

@@ -155,3 +155,42 @@ test.describe("theme", () => {
     await expect(html).not.toHaveClass(/\bdark\b/);
   });
 });
+
+test.describe("home screen install", () => {
+  test("the manifest and icons load without signing in", async ({ request }) => {
+    const res = await request.get("/manifest.webmanifest");
+    expect(res.status()).toBe(200);
+    const manifest = await res.json();
+    expect(manifest).toMatchObject({
+      name: "Money Flow",
+      start_url: "/overview",
+      display: "standalone",
+    });
+    for (const icon of manifest.icons as { src: string }[]) {
+      const img = await request.get(icon.src);
+      expect(img.status(), icon.src).toBe(200);
+      expect(img.headers()["content-type"]).toBe("image/png");
+    }
+  });
+
+  test("iOS can add the app to the home screen", async ({ page, request }) => {
+    await page.goto("/login");
+    // Full-screen when opened from the home screen, with its own icon.
+    await expect(
+      page.locator('meta[name$="mobile-web-app-capable"][content="yes"]'),
+    ).toBeAttached();
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
+      "content",
+      "Money Flow",
+    );
+    await expect(page.locator('link[rel="manifest"]')).toBeAttached();
+    const touchIcon = page.locator('link[rel="apple-touch-icon"]');
+    await expect(touchIcon).toBeAttached();
+    const href = await touchIcon.getAttribute("href");
+    expect((await request.get(href!)).status()).toBe(200);
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+      "content",
+      /viewport-fit=cover/,
+    );
+  });
+});
