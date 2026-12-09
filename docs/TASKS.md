@@ -158,7 +158,8 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     -   [x] Unit tests (`tests/unit/budgets.test.ts`) and E2E
         (`tests/e2e/budgets-savings.spec.ts`).
     -   [x] Acceptance review (accepted 2026-12-09).
--   [ ] CSV import/export.
+-   [ ] CSV import/export (Phase 7).
+    -   [ ] ADR 0008 Proposed (2026-12-09), awaiting approval. No code yet.
 -   [ ] Analytics and manual investments.
 
 ## Release
