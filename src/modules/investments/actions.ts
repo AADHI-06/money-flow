@@ -27,6 +27,7 @@ import {
   updateHoldingSchema,
   valuationSchema,
 } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Holding actions (ADR 0009 §1). Owners and admins create, edit, archive
@@ -50,7 +51,7 @@ function readValues(formData: FormData, fields: readonly string[]) {
 
 function failure(error: { message: string; code?: string } | null, fn: string) {
   const friendly = error ? friendlyWorkspaceError(error.message) : null;
-  if (!friendly) console.error(`${fn} failed`, error?.code);
+  if (!friendly) logEvent("error", `${fn} failed`, { code: error?.code });
   return friendly ?? GENERIC;
 }
 

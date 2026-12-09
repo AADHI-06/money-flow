@@ -73,8 +73,8 @@ contains configuration values.
      automatically.
 2. Apply the migrations:
    ```bash
-   npm run db:push -- --dry-run    # shows what would be applied
-   npm run db:push -- --yes        # applies supabase/migrations/* (dev only)
+   npm run db:push -- --target dev --dry-run    # shows what would be applied
+   npm run db:push -- --target dev --yes        # applies supabase/migrations/* (dev only)
    ```
    `scripts/supabase-db.mjs` runs the Supabase CLI without exposing the
    connection string in any output. With Docker you can use a local stack
@@ -91,7 +91,8 @@ contains configuration values.
      sender is heavily rate-limited.
 4. After any migration:
    - regenerate the database types with `npm run db:types`
-   - verify with `npm run db:inspect` and `npm run test:db:remote` (see
+   - verify with `npm run db:inspect -- --target dev` and
+     `npm run test:db:remote -- --target dev` (see
      below)
 
 `supabase/config.toml` applies only to a local stack. The hosted dashboard
@@ -117,27 +118,27 @@ Validation lives in `src/config/env.schema.ts` (Zod).
 
 ## Scripts
 
-| Command                    | What it does                                                |
-| -------------------------- | ----------------------------------------------------------- |
-| `npm run dev`              | Development server (Turbopack)                              |
-| `npm run build`            | Production build (includes TypeScript check)                |
-| `npm run start`            | Serve the production build                                  |
-| `npm run lint`             | ESLint (Next.js core-web-vitals + TypeScript rules)         |
-| `npm run typecheck`        | Generate route types, then `tsc --noEmit`                   |
-| `npm run format`           | Prettier write (with Tailwind class sorting)                |
-| `npm run format:check`     | Prettier check                                              |
-| `npm test`                 | All Vitest suites: unit and database security tests         |
-| `npm run test:unit`        | Unit tests only                                             |
-| `npm run test:db`          | Migrations and RLS/security tests in in-process PostgreSQL  |
-| `npm run test:watch`       | Vitest in watch mode                                        |
-| `npm run test:e2e:install` | Download the Playwright Chromium browser (once)             |
-| `npm run test:e2e`         | Builds into `.next-e2e/` and runs Playwright on port 3210   |
-| `npm run check`            | format:check, lint, typecheck, and all Vitest suites        |
-| `npm run db:push`          | Apply migrations to the dev database (`--dry-run`, `--yes`) |
-| `npm run db:types`         | Regenerate `src/types/database.ts` from the dev database    |
-| `npm run db:inspect`       | Read-only audit of RLS, grants, and functions on the dev DB |
-| `npm run test:db:remote`   | Security tests and API checks against the dev database      |
-| `npm run test:e2e:dev`     | Full E2E, including signed-in tests, on the dev project     |
+| Command                    | What it does                                                           |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`              | Development server (Turbopack)                                         |
+| `npm run build`            | Production build (includes TypeScript check)                           |
+| `npm run start`            | Serve the production build                                             |
+| `npm run lint`             | ESLint (Next.js core-web-vitals + TypeScript rules)                    |
+| `npm run typecheck`        | Generate route types, then `tsc --noEmit`                              |
+| `npm run format`           | Prettier write (with Tailwind class sorting)                           |
+| `npm run format:check`     | Prettier check                                                         |
+| `npm test`                 | All Vitest suites: unit and database security tests                    |
+| `npm run test:unit`        | Unit tests only                                                        |
+| `npm run test:db`          | Migrations and RLS/security tests in in-process PostgreSQL             |
+| `npm run test:watch`       | Vitest in watch mode                                                   |
+| `npm run test:e2e:install` | Download the Playwright Chromium browser (once)                        |
+| `npm run test:e2e`         | Builds into `.next-e2e/` and runs Playwright on port 3210              |
+| `npm run check`            | format:check, lint, typecheck, and all Vitest suites                   |
+| `npm run db:push`          | Apply migrations (`--target dev\|staging\|prod`, `--dry-run`, `--yes`) |
+| `npm run db:types`         | Regenerate `src/types/database.ts` from the dev database               |
+| `npm run db:inspect`       | Read-only audit of RLS, grants, and functions (`--target …`)           |
+| `npm run test:db:remote`   | Security tests and API checks (`--target dev\|staging`)                |
+| `npm run test:e2e:dev`     | Full E2E, including signed-in tests, on the dev project                |
 
 ### Database security tests
 
@@ -333,6 +334,20 @@ docs/
     on each section of the combined overview (never added together)
 
   See `docs/TASKS.md`.
+
+- **Phase 10 (production readiness)** is in progress (ADR 0010). Built:
+  - database scripts that take an explicit, fingerprint-checked target
+    (`--target dev|staging|prod`, plus `--confirm prod`)
+  - GitHub Actions CI (format, lint, types, tests, build, audit, signed-out
+    E2E, secret scan) and an on-demand staging workflow
+  - security headers (CSP, HSTS and others), rate-limited exports, a public
+    `/api/health` and allowlist-only server logging
+  - Settings → Download my data (ZIP of CSVs) and Delete my account
+  - automated WCAG 2.2 AA checks on every page
+  - installing the app to an iPhone or Android home screen
+
+  Staging and production are set up next; see `docs/OPERATIONS.md` and
+  `docs/SECURITY_REVIEW.md`.
 
 ### Money handling
 

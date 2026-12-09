@@ -27,6 +27,7 @@ import {
 import { friendlyImportError } from "./errors";
 import { getImport, listImportRows, savedMapping } from "./queries";
 import { readMapping, readReviewChanges, reverseImportSchema } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * CSV import actions (ADR 0008). Owners and admins import (§5); the role is
@@ -43,7 +44,7 @@ const SAMPLE_ROWS = 5;
 
 function failure(error: { message: string; code?: string } | null, fn: string) {
   const friendly = error ? friendlyImportError(error.message) : null;
-  if (!friendly) console.error(`${fn} failed`, error?.code);
+  if (!friendly) logEvent("error", `${fn} failed`, { code: error?.code });
   return friendly ?? GENERIC;
 }
 

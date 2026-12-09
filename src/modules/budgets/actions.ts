@@ -24,6 +24,7 @@ import {
   parseLimits,
   updateBudgetSchema,
 } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Budget actions (ADR 0007 §1). Owners and admins manage budgets (Q5); the
@@ -73,7 +74,7 @@ function echoLimits(
 
 function failure(error: { message: string; code?: string } | null, fn: string) {
   const friendly = error ? friendlyWorkspaceError(error.message) : null;
-  if (!friendly) console.error(`${fn} failed`, error?.code);
+  if (!friendly) logEvent("error", `${fn} failed`, { code: error?.code });
   return friendly ?? GENERIC;
 }
 

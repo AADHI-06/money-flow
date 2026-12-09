@@ -20,6 +20,7 @@ import {
   renameSpaceSchema,
 } from "./schemas";
 import { scopeForAction, type WorkspaceScope } from "./scope";
+import { logEvent } from "@/lib/log";
 
 /*
  * Shared-workspace server actions (ADR 0005). Each one re-checks membership
@@ -36,7 +37,7 @@ const LIMITER_DOWN = "This is temporarily unavailable. Please try again shortly.
 
 function dbFailure(fn: string, error: { code?: string; message: string }): string {
   const friendly = friendlyWorkspaceError(error.message);
-  if (!friendly) console.error(`${fn} failed`, error.code);
+  if (!friendly) logEvent("error", `${fn} failed`, { code: error.code });
   return friendly ?? GENERIC;
 }
 

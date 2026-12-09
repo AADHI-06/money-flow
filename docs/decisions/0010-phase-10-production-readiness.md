@@ -364,3 +364,33 @@ options as proposed are kept below for the record.
 - Phase 10 needs one migration (account deletion and data export
   functions, plus any indexes the performance review finds). It's applied
   to dev, then staging, then production, each step with your approval.
+
+## Implementation notes
+
+Built on 2026-12-09:
+
+- **§2:** `scripts/db-target.mjs` (with unit tests). Fingerprints are the
+  first 8 hex digits of SHA-256 of the project ref.
+- **§3:** `.github/workflows/ci.yml` (no secrets) and
+  `staging-checks.yml` (manual, `staging` environment secrets).
+- **§4:** `src/config/security-headers.ts`; `CSP_REPORT_ONLY=1` switches to
+  report-only. `upgrade-insecure-requests` is sent only when the app URL is
+  HTTPS, so local and E2E builds over HTTP still work. Review record:
+  `docs/SECURITY_REVIEW.md`.
+- **§6:** `/api/health` checks Supabase Auth's health endpoint (no
+  database query, no version). `logEvent` writes only allowlisted fields.
+  Sentry waits for the production project.
+- **§7:** migration `20261209150000_account_deletion`. Beyond the ADR text:
+  - the foreign keys from `workspaces.owner_id` and
+    `workspace_members.user_id` to `auth.users` are dropped, because they
+    would block deleting the auth user; ids remain as attribution;
+  - a shared space the user owns **alone** is closed (not refused), since no
+    one else is affected; its owner membership stays, as every workspace
+    keeps exactly one owner;
+  - purging works through a transaction-scoped marker that the append-only
+    guard triggers check in their WHEN clause.
+    The export is a ZIP built by a small dependency-free writer
+    (`src/lib/zip.ts`).
+- **§8:** axe-core checks in `tests/e2e/a11y*.spec.ts`. The performance seed
+  runs on staging.
+- Also added at the user's request: installing to the iPhone home screen.

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listAccounts } from "@/modules/accounts/queries";
 import { EVENT_LABELS, type EventType } from "@/modules/transactions/model";
 import { listCategories } from "@/modules/transactions/queries";
+import { logEvent } from "@/lib/log";
 
 /*
  * Transactions CSV export (ADR 0008 §7). Runs as the signed-in user, so RLS
@@ -181,8 +182,8 @@ export async function auditExport(
       entity_id: workspaceId,
       metadata: meta,
     });
-    if (error) console.error("export audit failed", error.code);
+    if (error) logEvent("error", "export audit failed", { code: error.code });
   } catch {
-    console.error("export audit failed");
+    logEvent("error", "export audit failed");
   }
 }

@@ -4,6 +4,7 @@ import { paiseFromDb, type Paise } from "@/lib/money/paise";
 import { createClient } from "@/lib/supabase/server";
 
 import { type ImportRowKind, type SavedMapping, savedMappingSchema } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Read side of CSV imports (ADR 0008 §4). Runs as the signed-in user, so RLS
@@ -198,5 +199,5 @@ export async function purgeStaleImports(workspaceId: string): Promise<void> {
   const { error } = await supabase.rpc("purge_stale_imports", {
     p_workspace_id: workspaceId,
   });
-  if (error) console.error("purge_stale_imports failed", error.code);
+  if (error) logEvent("error", "purge_stale_imports failed", { code: error.code });
 }

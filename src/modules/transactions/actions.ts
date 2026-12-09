@@ -24,6 +24,7 @@ import {
   type TransactionEntry,
   transactionEntrySchema,
 } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Transaction server actions. The workspace is resolved on the server and
@@ -237,7 +238,7 @@ export async function createTransactionAction(
 
   if (error || !data) {
     const friendly = error ? friendlyDbError(error.message) : null;
-    if (!friendly) console.error(`${fn} failed`, error?.code);
+    if (!friendly) logEvent("error", `${fn} failed`, { code: error?.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
 
@@ -276,7 +277,7 @@ export async function refundAction(
   });
   if (error) {
     const friendly = friendlyDbError(error.message);
-    if (!friendly) console.error("record_refund failed", error.code);
+    if (!friendly) logEvent("error", "record_refund failed", { code: error.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
   revalidateLedger(scope, parsed.data.journalId);
@@ -309,7 +310,7 @@ export async function reverseAction(
   });
   if (error) {
     const friendly = friendlyDbError(error.message);
-    if (!friendly) console.error("reverse_journal failed", error.code);
+    if (!friendly) logEvent("error", "reverse_journal failed", { code: error.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
   revalidateLedger(scope, parsed.data.journalId);
@@ -355,7 +356,7 @@ export async function createCategoryAction(
         values,
       );
     }
-    console.error("create_category failed", error.code);
+    logEvent("error", "create_category failed", { code: error.code });
     return formError(GENERIC, undefined, values);
   }
   revalidatePath(scopePath(scope, "/transactions/categories"));
@@ -373,7 +374,7 @@ export async function archiveCategoryAction(formData: FormData): Promise<void> {
     p_workspace_id: ws,
     p_category_id: id,
   });
-  if (error) console.error("archive_category failed", error.code);
+  if (error) logEvent("error", "archive_category failed", { code: error.code });
   revalidatePath(scopePath(scope, "/transactions/categories"));
 }
 
@@ -430,7 +431,7 @@ export async function contributionAction(
   });
   if (error || !data) {
     const friendly = error ? friendlyWorkspaceError(error.message) : null;
-    if (!friendly) console.error("record_contribution failed", error?.code);
+    if (!friendly) logEvent("error", "record_contribution failed", { code: error?.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
 
@@ -470,7 +471,7 @@ export async function reverseContributionAction(
   });
   if (error) {
     const friendly = friendlyWorkspaceError(error.message);
-    if (!friendly) console.error("reverse_contribution failed", error.code);
+    if (!friendly) logEvent("error", "reverse_contribution failed", { code: error.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
   revalidateLedger(scope, parsed.data.journalId);

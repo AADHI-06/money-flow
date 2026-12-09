@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logEvent } from "@/lib/log";
 
 /**
  * Application-level rate limits for auth and invitation endpoints
@@ -76,12 +77,12 @@ export async function consumeRateLimits(
       ),
     );
     if (results.some(({ error }) => error)) {
-      console.error("Rate limiter unavailable");
+      logEvent("error", "Rate limiter unavailable");
       return "unavailable";
     }
     return results.every(({ data }) => data === true) ? "allowed" : "limited";
   } catch {
-    console.error("Rate limiter unavailable");
+    logEvent("error", "Rate limiter unavailable");
     return "unavailable";
   }
 }

@@ -136,6 +136,15 @@ service starts. After a paused project is restored, broadcasts are dropped
 | `analytics_flows`, `analytics_by_category`, `analytics_by_account`, `net_worth_series` | `SECURITY INVOKER`. Income and expense from `income` / `expense` lines only, each on its own date; realized gains separate (Q4). At most 400 groups. Net worth at cost from the ledger at each month end; at market value with each holding's latest valuation no older than its last movement. |
 | Realtime                                                                               | `investment_holdings`, `investment_transactions` and `investment_valuations` send content-free notifications.                                                                                                                                                                                   |
 
+## Implemented model (Phase 10: account deletion, see ADR 0010 §7)
+
+| Object                                                                           | Purpose                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.delete_my_account(p_confirm_email)`                                      | Checks the typed email; refuses while the caller owns an active shared space with other active members; closes shared spaces owned alone; leaves the rest; deletes the Personal workspace; audits `account.deleted` (no workspace, no PII). Idempotent. The app then deletes the auth user. |
+| `private.purge_personal_workspace(ws)`                                           | The only way posted history is ever removed, and only for a Personal workspace. Not executable by any API role.                                                                                                                                                                             |
+| `private.workspace_purges`, `private.purge_allowed(ws)`                          | A marker valid only in the transaction that wrote it. The append-only guard triggers (journals, ledger lines, audit logs, invitations, splits, settlements, goal movements, investment history) skip rows of a marked workspace.                                                            |
+| Dropped FKs `workspaces.owner_id` and `workspace_members.user_id` → `auth.users` | Shared records keep a deleted user's id as attribution, like `audit_logs.actor_id`. Shown as "Former member".                                                                                                                                                                               |
+
 ## Rules for new migrations
 
 - Enable RLS on every table exposed through the API, and **explicitly revoke**
@@ -148,17 +157,21 @@ service starts. After a paused project is restored, broadcasts are dropped
 - Add tests in `tests/` for every new policy and invariant. Run `npm run test:db`.
 - Never point `db push`, `db reset` or seed commands at production.
 
-## Applying and verifying migrations (development project)
+## Applying and verifying migrations
 
 ```bash
-npm run db:push -- --dry-run   # what would be applied
-npm run db:push -- --yes       # apply (the CLI requires explicit consent)
-npm run db:types               # regenerate src/types/database.ts
-npm run db:inspect             # read-only RLS / grants / functions audit
-npm run test:db:remote         # security tests + API checks on the real DB
+npm run db:push -- --target dev --dry-run   # what would be applied
+npm run db:push -- --target dev --yes       # apply (the CLI requires explicit consent)
+npm run db:types                            # regenerate src/types/database.ts (dev)
+npm run db:inspect -- --target dev          # read-only RLS / grants / functions audit
+npm run test:db:remote -- --target dev      # security tests + API checks on the real DB
 ```
 
-These read `SUPABASE_DB_URL` from `.env.local`. The connection string is
+Every command needs `--target dev`, `staging` or `prod` and reads that
+target's env file (`.env.local`, `.env.staging.local`,
+`.env.production.local`). Before running, it checks the project's
+fingerprint against `scripts/db-targets.json`; production also needs
+`--confirm prod`, and remote tests refuse it. See `docs/OPERATIONS.md`. The connection string is
 never echoed, and special characters in the password are encoded
 automatically. The remote security tests roll back all of their changes. The
 API checks reuse two synthetic `rls-api-*@example.test` users.

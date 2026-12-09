@@ -203,7 +203,7 @@ test.describe("operations and security headers", () => {
     expect([200, 503]).toContain(res.status());
     expect(res.headers()["cache-control"]).toContain("no-store");
     const body = await res.json();
-    expect(Object.keys(body).sort()).toEqual(["checks", "status", "version"]);
+    expect(Object.keys(body).sort()).toEqual(["checks", "status"]);
     expect(JSON.stringify(body)).not.toMatch(/supabase\.co|key|@/);
   });
 

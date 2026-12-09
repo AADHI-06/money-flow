@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { consumeRateLimits, getClientIp } from "@/modules/auth/rate-limit";
 import { requireUser } from "@/modules/auth/session";
 import { invitationTokenSchema } from "@/modules/workspaces/schemas";
+import { logEvent } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Invitation" };
 
@@ -70,7 +71,7 @@ async function Invitation({ params }: Pick<PageProps<"/invite/[token]">, "params
   const { data, error } = await supabase.rpc("preview_invitation", {
     p_token: parsed.data,
   });
-  if (error) console.error("preview_invitation failed", error.code);
+  if (error) logEvent("error", "preview_invitation failed", { code: error.code });
   const invite = data?.[0];
   if (!invite) {
     return <Invalid message="This invitation link is invalid or has expired." />;

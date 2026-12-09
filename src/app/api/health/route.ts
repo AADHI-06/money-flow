@@ -5,8 +5,8 @@ import { logEvent } from "@/lib/log";
 
 /**
  * Liveness and dependency check for uptime monitoring (ADR 0010 §6).
- * Public and unauthenticated, so it reveals nothing beyond up/down and the
- * deployed build: no project, keys, counts or user data.
+ * Public and unauthenticated, so it reveals up/down and
+ * nothing else: no version, project, keys, counts or user data.
  */
 export async function GET() {
   await connection();
@@ -29,7 +29,6 @@ export async function GET() {
     {
       status: database ? "ok" : "degraded",
       checks: { supabase: database ? "ok" : "unreachable" },
-      version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
     },
     { status: database ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );

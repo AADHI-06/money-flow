@@ -22,6 +22,7 @@ import {
   updateGoalSchema,
   withdrawSchema,
 } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Savings goal actions (ADR 0007 §3). Owners and admins create, edit,
@@ -42,7 +43,7 @@ function readValues(formData: FormData, fields: readonly string[]) {
 
 function failure(error: { message: string; code?: string } | null, fn: string) {
   const friendly = error ? friendlyWorkspaceError(error.message) : null;
-  if (!friendly) console.error(`${fn} failed`, error?.code);
+  if (!friendly) logEvent("error", `${fn} failed`, { code: error?.code });
   return friendly ?? GENERIC;
 }
 

@@ -16,6 +16,7 @@ import {
   signUpSchema,
   toFieldErrors,
 } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Auth server actions. Rules (docs/SECURITY.md §2):
@@ -74,7 +75,7 @@ export async function signInAction(
     if (error.code === "invalid_credentials") {
       return formError("Incorrect email or password.", undefined, values);
     }
-    console.error("Sign-in failed", error.code ?? error.status);
+    logEvent("error", "Sign-in failed", { code: error.code ?? error.status });
     return formError(UNAVAILABLE, undefined, values);
   }
 
@@ -127,7 +128,7 @@ export async function signUpAction(
     // Supabase does not reveal existing accounts when confirmation is on;
     // keep the same neutral response for any other failure modes too.
     if (error.code !== "user_already_exists") {
-      console.error("Sign-up failed", error.code ?? error.status);
+      logEvent("error", "Sign-up failed", { code: error.code ?? error.status });
       return formError(UNAVAILABLE, undefined, values);
     }
   }
@@ -161,7 +162,9 @@ export async function requestPasswordResetAction(
     redirectTo: confirmUrl("/reset-password"),
   });
   if (error && error.status !== 429) {
-    console.error("Password reset request failed", error.code ?? error.status);
+    logEvent("error", "Password reset request failed", {
+      code: error.code ?? error.status,
+    });
   }
 
   // Identical response whether or not the account exists.
@@ -206,7 +209,7 @@ export async function updatePasswordAction(
     if (error.code === "reauthentication_needed") {
       return formError("For security, sign in again or use a fresh reset link.");
     }
-    console.error("Password update failed", error.code ?? error.status);
+    logEvent("error", "Password update failed", { code: error.code ?? error.status });
     return formError(UNAVAILABLE);
   }
 

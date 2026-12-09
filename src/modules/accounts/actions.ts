@@ -14,6 +14,7 @@ import {
 } from "@/modules/workspaces/scope";
 
 import { archiveSchema, createAccountSchema, createInstrumentSchema } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Account server actions. The workspace comes from the optional
@@ -78,7 +79,7 @@ export async function createAccountAction(
         values,
       );
     }
-    console.error("create_account failed", error.code);
+    logEvent("error", "create_account failed", { code: error.code });
     return formError(GENERIC, undefined, values);
   }
 
@@ -120,7 +121,7 @@ export async function createInstrumentAction(
         values,
       );
     }
-    console.error("create_payment_instrument failed", error.code);
+    logEvent("error", "create_payment_instrument failed", { code: error.code });
     return formError(GENERIC, undefined, values);
   }
 
@@ -140,7 +141,7 @@ export async function archiveAccountAction(formData: FormData): Promise<void> {
     p_workspace_id: workspaceId,
     p_account_id: parsed.data.id,
   });
-  if (error) console.error("archive_account failed", error.code);
+  if (error) logEvent("error", "archive_account failed", { code: error.code });
   revalidatePath(accountsPath(scope));
 }
 
@@ -156,6 +157,6 @@ export async function archiveInstrumentAction(formData: FormData): Promise<void>
     p_workspace_id: workspaceId,
     p_instrument_id: parsed.data.id,
   });
-  if (error) console.error("archive_payment_instrument failed", error.code);
+  if (error) logEvent("error", "archive_payment_instrument failed", { code: error.code });
   revalidatePath(accountsPath(scope));
 }

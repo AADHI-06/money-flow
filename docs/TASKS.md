@@ -175,8 +175,19 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 ## Release
 
 -   [x] ADR 0010 (Phase 10 production readiness) accepted (2026-12-09, Q1–Q8 as recommended).
--   [ ] Security review.
--   [ ] Accessibility review.
--   [ ] Backup/restore test.
+-   [x] Install to the iPhone/Android home screen (manifest, icons, iOS metadata, safe areas).
+-   [x] Guarded database targets (`--target`, fingerprints, `--confirm prod`).
+-   [x] CI workflow and on-demand staging workflow.
+-   [x] Security headers, export rate limits, `/api/health`, `logEvent` logging.
+-   [x] Download my data and Delete my account (app layer, unit and E2E tests).
+    -   [x] Migration `20261209150000_account_deletion` written; DB tests pass on PGlite.
+    -   [ ] Applied to dev (awaiting approval); regenerate types; remote DB tests; deletion E2E.
+-   [x] Automated accessibility checks (WCAG 2.2 AA) and fixes.
+-   [ ] Security review: dev done (`docs/SECURITY_REVIEW.md`); staging items open.
+-   [ ] Manual accessibility pass (keyboard, screen reader).
+-   [ ] Staging and production projects created; fingerprints recorded; Vercel set up.
+-   [ ] Error tracking (Sentry) and uptime monitor.
+-   [ ] Performance targets with the 20,000-journal seed (staging).
+-   [ ] Backup/restore drill.
 -   [ ] Staging acceptance.
 -   [ ] Production deployment.

@@ -8,6 +8,7 @@ import { formError, type FormState, formSuccess } from "./form-state";
 import { profileSchema } from "./profile";
 import { toFieldErrors } from "./schemas";
 import { requireUser } from "./session";
+import { logEvent } from "@/lib/log";
 
 /**
  * Updates the caller's own profile. The user id comes from the verified
@@ -36,7 +37,7 @@ export async function updateProfileAction(
     if (error.code === "22023") {
       return formError(undefined, { timezone: "Choose a valid timezone." });
     }
-    console.error("Profile update failed", error.code);
+    logEvent("error", "Profile update failed", { code: error.code });
     return formError("Could not save your profile. Please try again.");
   }
 

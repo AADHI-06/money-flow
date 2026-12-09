@@ -25,6 +25,7 @@ import {
   splitExpenseSchema,
   valueField,
 } from "./schemas";
+import { logEvent } from "@/lib/log";
 
 /*
  * Split expense and settlement actions (ADR 0006). The workspace comes from
@@ -120,7 +121,8 @@ export async function splitExpenseAction(
   });
   if (error || !data) {
     const friendly = error ? friendlyWorkspaceError(error.message) : null;
-    if (!friendly) console.error("record_split_expense failed", error?.code);
+    if (!friendly)
+      logEvent("error", "record_split_expense failed", { code: error?.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
 
@@ -154,7 +156,8 @@ export async function reverseSplitExpenseAction(
   });
   if (error) {
     const friendly = friendlyWorkspaceError(error.message);
-    if (!friendly) console.error("reverse_split_expense failed", error.code);
+    if (!friendly)
+      logEvent("error", "reverse_split_expense failed", { code: error.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
   revalidateSpace(scope);
@@ -203,7 +206,7 @@ export async function settlementAction(
   });
   if (error) {
     const friendly = friendlyWorkspaceError(error.message);
-    if (!friendly) console.error("record_settlement failed", error.code);
+    if (!friendly) logEvent("error", "record_settlement failed", { code: error.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
   revalidateSpace(scope);
@@ -235,7 +238,8 @@ export async function linkSettlementAction(
   });
   if (error) {
     const friendly = friendlyWorkspaceError(error.message);
-    if (!friendly) console.error("link_settlement_account failed", error.code);
+    if (!friendly)
+      logEvent("error", "link_settlement_account failed", { code: error.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
   revalidateSpace(scope);
@@ -265,7 +269,7 @@ export async function reverseSettlementAction(
   });
   if (error) {
     const friendly = friendlyWorkspaceError(error.message);
-    if (!friendly) console.error("reverse_settlement failed", error.code);
+    if (!friendly) logEvent("error", "reverse_settlement failed", { code: error.code });
     return formError(friendly ?? GENERIC, undefined, values);
   }
   revalidateSpace(scope);
