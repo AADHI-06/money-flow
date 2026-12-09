@@ -166,7 +166,8 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     -   [x] Import wizard, export route, UI, unit tests (40) and E2E (7, dev).
     -   [x] Acceptance review (accepted 2026-12-09).
 -   [ ] Analytics and manual investments (Phase 8).
-    -   [ ] ADR 0009 Proposed (2026-12-09), awaiting approval. No code yet.
+    -   [x] ADR 0009 accepted (2026-12-09, Q1–Q6 as recommended).
+    -   [ ] Migration `20261209130000_investments_and_analytics` written and tested locally; awaiting approval to apply to dev.
 
 ## Release
 

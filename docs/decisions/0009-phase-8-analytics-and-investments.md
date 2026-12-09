@@ -1,6 +1,6 @@
 # 0009: Phase 8 analytics and manual investments
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, with Q1–Q6 answered as recommended)
 - **Date:** 2026-12-09
 - **Area:** accounting, database, reporting, UI
 
@@ -144,7 +144,12 @@ together (_Q6_).
 Dashboards keep their Phase 3 cards. The net worth card adds "at market
 value" when any holding has a valuation, plus a link to Analytics.
 
-## Open questions
+## Resolved questions
+
+Approved on 2026-12-09: **Q1 (a)**, **Q2 (a)**, **Q3 (a)**, **Q4 (a)**, **Q5 (a)**
+and **Q6 (a)**. The options as proposed are kept below for the record.
+
+### Options as proposed
 
 - **Q1. Market value in net worth.**
   - **Option (a), memo valuations (recommended).** The ledger stays at

@@ -161,6 +161,21 @@ const expectedAuthExec = new Set([
   "public.cancel_import",
   "public.purge_stale_imports",
   "public.reverse_import",
+  // Phase 8: investments and analytics (ADR 0009).
+  "public.create_holding",
+  "public.update_holding",
+  "public.archive_holding",
+  "public.buy_holding",
+  "public.sell_holding",
+  "public.record_holding_income",
+  "public.adjust_holding",
+  "public.add_valuation",
+  "public.holding_positions",
+  "public.analytics_flows",
+  "public.analytics_by_category",
+  "public.analytics_by_account",
+  "public.net_worth_series",
+  "private.check_range",
 ]);
 for (const f of fns) {
   const name = `${f.schema}.${f.function}`;
