@@ -159,7 +159,12 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
         (`tests/e2e/budgets-savings.spec.ts`).
     -   [x] Acceptance review (accepted 2026-12-09).
 -   [ ] CSV import/export (Phase 7).
-    -   [ ] ADR 0008 Proposed (2026-12-09), awaiting approval. No code yet.
+    -   [x] ADR 0008 accepted (2026-12-09, Q1–Q6 as recommended).
+    -   [x] Papa Parse installed.
+    -   [x] Migration `20261209120000_csv_imports.sql` and DB tests (13, local).
+    -   [ ] Apply migration to dev (awaiting approval), remote DB tests, types.
+    -   [ ] Import wizard, export route, UI, unit and E2E tests.
+    -   [ ] Acceptance review.
 -   [ ] Analytics and manual investments.
 
 ## Release

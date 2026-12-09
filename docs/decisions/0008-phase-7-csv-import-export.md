@@ -1,6 +1,6 @@
 # 0008: Phase 7 CSV import and export
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-09, with Q1–Q6 answered as recommended)
 - **Date:** 2026-12-09
 - **Area:** accounting, database, security, UI
 
@@ -164,7 +164,13 @@ Single imported transactions stay reversible one at a time as usual.
   range if a file would be larger.
 - **Audit:** `export.transactions` (with the row count and the range).
 
-## Open questions
+## Resolved questions
+
+Approved on 2026-12-09: **Q1 (a)**, **Q2 (a)** (installing Papa Parse
+included), **Q3 (a)**, **Q4 (a)**, **Q5 (a)** and **Q6 (a)**. The options as
+proposed are kept below for the record.
+
+### Options as proposed
 
 - **Q1. Where the file is parsed.**
   - **Option (a), on the server (recommended).** A server action receives
@@ -201,6 +207,20 @@ Single imported transactions stay reversible one at a time as usual.
   - **Option (a), yes, `reverse_import` (recommended).** One step reverses
     every journal of the batch.
   - **Option (b), no.** Reverse imported rows one at a time.
+
+## Implementation notes
+
+Details settled while writing the migration
+(`20261209120000_csv_imports.sql`), within the approved design:
+
+- A transfer to a credit card (from the bank side), and money coming into a
+  card account marked as a transfer, post through `pay_credit_card`, so a
+  card bill payment is never a second expense.
+- Batches have a fourth status, `reversed`, set by `reverse_import`.
+- Stale drafts and cancelled batches are purged by `purge_stale_imports`
+  7 days after they were created. Cancelling deletes a draft's rows at once.
+- A NUL character can't be stored in JSON in PostgreSQL, so the server
+  strips control characters from text before sending rows.
 
 ## Alternatives considered
 

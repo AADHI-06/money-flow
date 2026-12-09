@@ -154,6 +154,13 @@ const expectedAuthExec = new Set([
   "public.deposit_to_goal",
   "public.withdraw_from_goal",
   "public.savings_goal_progress",
+  // Phase 7: CSV import (ADR 0008).
+  "public.create_import",
+  "public.update_import_rows",
+  "public.commit_import",
+  "public.cancel_import",
+  "public.purge_stale_imports",
+  "public.reverse_import",
 ]);
 for (const f of fns) {
   const name = `${f.schema}.${f.function}`;

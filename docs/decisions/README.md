@@ -25,4 +25,4 @@ summarised in `docs/DECISIONS.md`.
 | [0005](0005-phase-4-shared-workspaces.md)          | Phase 4 shared workspaces, invitations, contributions | Accepted |
 | [0006](0006-phase-5-splits-and-settlements.md)     | Phase 5 splits, member balances, settlements          | Accepted |
 | [0007](0007-phase-6-budgets-and-savings.md)        | Phase 6 budgets, savings goals                        | Accepted |
-| [0008](0008-phase-7-csv-import-export.md)          | Phase 7 CSV import and export                         | Proposed |
+| [0008](0008-phase-7-csv-import-export.md)          | Phase 7 CSV import and export                         | Accepted |
