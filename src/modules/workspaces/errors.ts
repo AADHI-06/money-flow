@@ -68,6 +68,11 @@ const FRIENDLY: [RegExp, string][] = [
     "You can only reverse contributions you made.",
   ],
   [/contribution is already reversed/, "This contribution has already been reversed."],
+  // Savings goals (ADR 0007).
+  [
+    /this deposit has been withdrawn from the goal/,
+    "This deposit has been withdrawn from its savings goal. Reverse the withdrawal first.",
+  ],
   // Splits and settlements (ADR 0006).
   [/you can only pay from your own accounts/, "Choose one of your own accounts."],
   [
@@ -121,7 +126,43 @@ const FRIENDLY: [RegExp, string][] = [
     /only the person who recorded a settlement can reverse it/,
     "Only the person who recorded this settlement can reverse it.",
   ],
+  [
+    /a budget needs an overall limit or at least one category limit/,
+    "Set an overall limit, a category limit, or both.",
+  ],
+  [
+    /a monthly budget starts on the first day of a month/,
+    "Choose the month the budget starts in.",
+  ],
+  [
+    /a custom budget needs a start and end date/,
+    "Choose a start and end date, at most 10 years apart.",
+  ],
+  [/the warning threshold must be between/, "Enter a warning threshold from 1 to 100%."],
+  [/each category can appear only once/, "Each category can have only one limit."],
+  [/budget categories must be expense categories/, "Choose expense categories only."],
+  [/this budget is archived/, "This budget is archived."],
+  [/(budget|goal) name must be 1 to 80/, "Use 1 to 80 characters for the name."],
+  [/at most 50 category limits/, "Set at most 50 category limits."],
+  [/this goal is not taking deposits/, "This goal is completed or archived."],
+  [/choose one account to deposit from/, "Choose one account to deposit from."],
+  [
+    /(deposit from|withdraw to) a different account/,
+    "Choose an account other than the one the goal is kept in.",
+  ],
+  [
+    /a withdrawal cannot be more than the goal holds/,
+    "That's more than this goal holds.",
+  ],
+  [/only an active goal can be changed/, "Only an active goal can be changed."],
+  [/the target date is too far in the future/, "The target date is too far away."],
+  [
+    /a goal can only be completed or archived/,
+    "A goal can only be completed or archived.",
+  ],
   [/(source|personal) account not found/, "Choose one of your own accounts."],
+  [/(savings|destination) account not found/, "Choose one of this space's accounts."],
+  [/(savings|destination) account is archived/, "That account is archived."],
   [/(source|personal) account is archived/, "That account is archived."],
   [/category is archived/, "That category is archived."],
   [/must match the line/, "Choose an expense category."],

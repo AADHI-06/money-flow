@@ -15,10 +15,18 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ProgressBar } from "@/components/budgets/progress-bar";
 import { getRoute } from "@/config/navigation";
 import { lastNMonths, monthEnd, monthLabel, monthStart } from "@/lib/dates/months";
+import { goalBasisPoints } from "@/lib/money/budgets";
 import { formatPaise, paiseToRpc } from "@/lib/money/paise";
 import { summarizeBalances } from "@/modules/accounts/model";
+import {
+  budgetProgress,
+  listBudgets,
+  type ProgressLine,
+} from "@/modules/budgets/queries";
+import { listGoals } from "@/modules/savings/queries";
 import { requireUser } from "@/modules/auth/session";
 import { memberBalances, myShareBetween } from "@/modules/splits/queries";
 import { loadLedgerContext } from "@/modules/transactions/context";
@@ -39,6 +47,8 @@ import {
   type WorkspaceScope,
 } from "@/modules/workspaces/scope";
 
+import { BudgetLine } from "./budget-screens";
+import { goalText } from "./savings-screens";
 import { ScopedHeader } from "./scoped";
 
 const personalRoute = getRoute("/personal");
@@ -169,6 +179,15 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
           </div>
         </section>
 
+        <div className="grid gap-6 lg:grid-cols-2">
+          <BudgetsCard
+            scope={scope}
+            today={ctx.today}
+            categoryNames={ctx.categoryNames}
+          />
+          <GoalsCard scope={scope} />
+        </div>
+
         <div className="grid gap-6 lg:grid-cols-5">
           <Card className="lg:col-span-3">
             <CardHeader>
@@ -265,6 +284,114 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
  * Your split balance in this space and your share of this month's split
  * expenses (ADR 0006). Separate from pooled balances and contributions.
  */
+/** The budgets closest to (or over) their limit this month. */
+async function BudgetsCard({
+  scope,
+  today,
+  categoryNames,
+}: {
+  scope: WorkspaceScope;
+  today: string;
+  categoryNames: Map<string, string>;
+}) {
+  const [budgets, progress] = await Promise.all([
+    listBudgets(scope.id),
+    budgetProgress(scope.id, today),
+  ]);
+  const headlines = budgets
+    .filter(
+      (b) =>
+        b.period === "monthly" ||
+        (b.startsOn <= today && today <= (b.endsOn ?? b.startsOn)),
+    )
+    .flatMap((b) => {
+      const p = progress.get(b.id);
+      if (!p) return [];
+      const limited: { label: string; line: ProgressLine }[] = [
+        ...(p.overall.limitPaise !== null ? [{ label: b.name, line: p.overall }] : []),
+        ...p.categories.map((c) => ({
+          label: `${b.name} · ${categoryNames.get(c.categoryId!) ?? "Category"}`,
+          line: c,
+        })),
+      ];
+      return limited
+        .sort((x, y) => (y.line.utilizationBp ?? 0) - (x.line.utilizationBp ?? 0))
+        .slice(0, 1);
+    })
+    .sort((x, y) => (y.line.utilizationBp ?? 0) - (x.line.utilizationBp ?? 0))
+    .slice(0, 3);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Budgets</CardTitle>
+        <CardDescription>Closest to their limit this month.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {headlines.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No budgets running.</p>
+        ) : (
+          headlines.map((h) => <BudgetLine key={h.label} label={h.label} line={h.line} />)
+        )}
+        <Link
+          href={scopePath(scope, "/budgets")}
+          className={buttonVariants({ variant: "outline", className: "self-start" })}
+        >
+          {headlines.length === 0 && canManageSetup(scope)
+            ? "Create a budget"
+            : "See budgets"}
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
+
+async function GoalsCard({ scope }: { scope: WorkspaceScope }) {
+  const goals = (await listGoals(scope.id))
+    .filter((g) => g.status === "active")
+    .slice(0, 3);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Savings goals</CardTitle>
+        <CardDescription>
+          Money set aside. Saving is never counted as spending.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {goals.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No active goals.</p>
+        ) : (
+          goals.map((g) => (
+            <div key={g.id} className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                <Link
+                  href={scopePath(scope, `/savings/${g.id}`)}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
+                  {g.name}
+                </Link>
+                <span className="text-muted-foreground">{goalText(g)}</span>
+              </div>
+              <ProgressBar
+                basisPoints={goalBasisPoints(g.targetPaise, g.savedPaise)}
+                tone="goal"
+              />
+            </div>
+          ))
+        )}
+        <Link
+          href={scopePath(scope, "/savings")}
+          className={buttonVariants({ variant: "outline", className: "self-start" })}
+        >
+          {goals.length === 0 && canManageSetup(scope)
+            ? "Create a goal"
+            : "See savings goals"}
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
+
 async function SplitBalanceCard({
   scope,
   from,

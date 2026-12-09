@@ -107,6 +107,103 @@ export type Database = {
           },
         ];
       };
+      budget_categories: {
+        Row: {
+          budget_id: string;
+          category_id: string;
+          limit_paise: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          budget_id: string;
+          category_id: string;
+          limit_paise: number;
+          workspace_id: string;
+        };
+        Update: {
+          budget_id?: string;
+          category_id?: string;
+          limit_paise?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budget_categories_budget_fkey";
+            columns: ["workspace_id", "budget_id"];
+            isOneToOne: false;
+            referencedRelation: "budgets";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "budget_categories_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      budgets: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string;
+          ends_on: string | null;
+          id: string;
+          idempotency_key: string;
+          name: string;
+          overall_limit_paise: number | null;
+          period: Database["public"]["Enums"]["budget_period"];
+          starts_on: string;
+          status: Database["public"]["Enums"]["budget_status"];
+          updated_at: string;
+          warn_at_percent: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          ends_on?: string | null;
+          id?: string;
+          idempotency_key: string;
+          name: string;
+          overall_limit_paise?: number | null;
+          period: Database["public"]["Enums"]["budget_period"];
+          starts_on: string;
+          status?: Database["public"]["Enums"]["budget_status"];
+          updated_at?: string;
+          warn_at_percent?: number;
+          workspace_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          ends_on?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          name?: string;
+          overall_limit_paise?: number | null;
+          period?: Database["public"]["Enums"]["budget_period"];
+          starts_on?: string;
+          status?: Database["public"]["Enums"]["budget_status"];
+          updated_at?: string;
+          warn_at_percent?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budgets_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       categories: {
         Row: {
           archived_at: string | null;
@@ -592,6 +689,133 @@ export type Database = {
         };
         Relationships: [];
       };
+      savings_contributions: {
+        Row: {
+          amount_paise: number;
+          created_at: string;
+          goal_id: string;
+          id: string;
+          journal_id: string;
+          kind: Database["public"]["Enums"]["goal_movement"];
+          member_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise: number;
+          created_at?: string;
+          goal_id: string;
+          id?: string;
+          journal_id: string;
+          kind: Database["public"]["Enums"]["goal_movement"];
+          member_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          amount_paise?: number;
+          created_at?: string;
+          goal_id?: string;
+          id?: string;
+          journal_id?: string;
+          kind?: Database["public"]["Enums"]["goal_movement"];
+          member_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "savings_contributions_goal_fkey";
+            columns: ["workspace_id", "goal_id"];
+            isOneToOne: false;
+            referencedRelation: "savings_goals";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "savings_contributions_journal_fkey";
+            columns: ["workspace_id", "journal_id"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "savings_contributions_journal_fkey";
+            columns: ["workspace_id", "journal_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      savings_goals: {
+        Row: {
+          account_id: string;
+          archived_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          created_by: string;
+          id: string;
+          idempotency_key: string;
+          name: string;
+          status: Database["public"]["Enums"]["goal_status"];
+          target_date: string | null;
+          target_paise: number;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          archived_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          idempotency_key: string;
+          name: string;
+          status?: Database["public"]["Enums"]["goal_status"];
+          target_date?: string | null;
+          target_paise: number;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          account_id?: string;
+          archived_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          idempotency_key?: string;
+          name?: string;
+          status?: Database["public"]["Enums"]["goal_status"];
+          target_date?: string | null;
+          target_paise?: number;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "savings_goals_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["workspace_id", "account_id"];
+          },
+          {
+            foreignKeyName: "savings_goals_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "savings_goals_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       settlements: {
         Row: {
           amount_paise: number;
@@ -884,6 +1108,10 @@ export type Database = {
         Args: { p_account_id: string; p_workspace_id: string };
         Returns: undefined;
       };
+      archive_budget: {
+        Args: { p_budget_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
       archive_category: {
         Args: { p_category_id: string; p_workspace_id: string };
         Returns: undefined;
@@ -891,6 +1119,20 @@ export type Database = {
       archive_payment_instrument: {
         Args: { p_instrument_id: string; p_workspace_id: string };
         Returns: undefined;
+      };
+      budget_progress: {
+        Args: { p_budget_id?: string; p_on?: string; p_workspace_id: string };
+        Returns: {
+          budget_id: string;
+          category_id: string;
+          limit_paise: string;
+          period_end: string;
+          period_start: string;
+          remaining_paise: string;
+          state: string;
+          used_paise: string;
+          utilization_bp: number;
+        }[];
       };
       cash_flow_by_month: {
         Args: { p_from: string; p_to: string; p_workspace_id: string };
@@ -933,11 +1175,36 @@ export type Database = {
         };
         Returns: string;
       };
+      create_budget: {
+        Args: {
+          p_categories: Json;
+          p_ends_on: string;
+          p_idempotency_key: string;
+          p_name: string;
+          p_overall_limit_paise: number;
+          p_period: Database["public"]["Enums"]["budget_period"];
+          p_starts_on: string;
+          p_warn_at_percent: number;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
       create_category: {
         Args: {
           p_kind: Database["public"]["Enums"]["category_kind"];
           p_name: string;
           p_parent_id?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      create_goal: {
+        Args: {
+          p_account_id: string;
+          p_idempotency_key: string;
+          p_name: string;
+          p_target_date: string;
+          p_target_paise: number;
           p_workspace_id: string;
         };
         Returns: string;
@@ -973,6 +1240,19 @@ export type Database = {
         Returns: string;
       };
       decline_invitation: { Args: { p_token: string }; Returns: undefined };
+      deposit_to_goal: {
+        Args: {
+          p_amount_paise: number;
+          p_effective_date: string;
+          p_from_account_id?: string;
+          p_goal_id: string;
+          p_idempotency_key: string;
+          p_note: string;
+          p_personal_account_id?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
       ensure_personal_workspace: { Args: Record<PropertyKey, never>; Returns: string };
       leave_workspace: { Args: { p_workspace_id: string }; Returns: undefined };
       link_settlement_account: {
@@ -1227,6 +1507,25 @@ export type Database = {
         Returns: string;
       };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      savings_goal_progress: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          account_balance_paise: string;
+          account_saved_paise: string;
+          deposited_paise: string;
+          goal_id: string;
+          saved_paise: string;
+          withdrawn_paise: string;
+        }[];
+      };
+      set_goal_status: {
+        Args: {
+          p_goal_id: string;
+          p_status: Database["public"]["Enums"]["goal_status"];
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
       totals_by_category: {
         Args: {
           p_from: string;
@@ -1245,9 +1544,42 @@ export type Database = {
         Args: { p_new_owner_id: string; p_workspace_id: string };
         Returns: undefined;
       };
+      update_budget: {
+        Args: {
+          p_budget_id: string;
+          p_categories: Json;
+          p_name: string;
+          p_overall_limit_paise: number;
+          p_warn_at_percent: number;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      update_goal: {
+        Args: {
+          p_goal_id: string;
+          p_name: string;
+          p_target_date: string;
+          p_target_paise: number;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
       update_workspace: {
         Args: { p_name: string; p_workspace_id: string };
         Returns: undefined;
+      };
+      withdraw_from_goal: {
+        Args: {
+          p_amount_paise: number;
+          p_effective_date: string;
+          p_goal_id: string;
+          p_idempotency_key: string;
+          p_note: string;
+          p_to_account_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
       };
       workspace_member_directory: {
         Args: { p_workspace_id: string };
@@ -1271,7 +1603,11 @@ export type Database = {
         | "investment"
         | "other_asset"
         | "other_liability";
+      budget_period: "monthly" | "custom";
+      budget_status: "active" | "archived";
       category_kind: "income" | "expense";
+      goal_movement: "deposit" | "withdrawal";
+      goal_status: "active" | "completed" | "archived";
       instrument_type: "upi" | "debit_card" | "other";
       journal_event_type:
         | "opening_balance"
@@ -1433,7 +1769,11 @@ export const Constants = {
         "other_asset",
         "other_liability",
       ],
+      budget_period: ["monthly", "custom"],
+      budget_status: ["active", "archived"],
       category_kind: ["income", "expense"],
+      goal_movement: ["deposit", "withdrawal"],
+      goal_status: ["active", "completed", "archived"],
       instrument_type: ["upi", "debit_card", "other"],
       journal_event_type: [
         "opening_balance",

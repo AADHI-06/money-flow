@@ -285,7 +285,19 @@ docs/
     own Personal side (never income or expense)
   - reversal of split expenses (both sides) and settlements
 
-  Budgets and savings come later. See `docs/TASKS.md`.
+- **Phase 6 (budgets and savings goals)** is built (ADR 0007) and awaiting
+  acceptance. It covers:
+  - monthly and one-off budgets, Personal and shared, with an overall limit
+    and category limits (a main category includes its subcategories)
+  - used, remaining and utilization worked out from expense lines only, so
+    transfers, contributions, savings, card bill payments, loan principal and
+    investment purchases never count; states shown in words
+  - savings goals with a target, an optional date and the monthly amount
+    needed; deposits and withdrawals are transfers (or, into a shared goal,
+    a contribution from your own Personal account)
+  - Budgets and Savings pages for Personal and each space, and dashboard cards
+
+  CSV import and analytics come later. See `docs/TASKS.md`.
 
 ### Money handling
 

@@ -149,8 +149,15 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [ ] Budgets and savings (Phase 6).
     -   [x] ADR 0007 accepted (2026-12-09, Q1–Q5 as recommended).
     -   [x] Migration `20261209090000_budgets_and_savings.sql` and DB tests (19, local).
-    -   [ ] Apply the migration to dev (awaiting approval).
-    -   [ ] App layer: routes, forms, dashboard cards, E2E.
+    -   [x] Migration applied to dev with approval (2026-12-09);
+        remote DB tests (19) and `db:inspect` checked.
+    -   [x] App layer: `/budgets`, `/savings` and the same under
+        `/spaces/[id]`, budget create/edit/archive, goal create/edit,
+        deposit (space or Personal account), withdraw, complete, archive,
+        history; dashboard Budgets and Savings goals cards; space tabs.
+    -   [x] Unit tests (`tests/unit/budgets.test.ts`) and E2E
+        (`tests/e2e/budgets-savings.spec.ts`).
+    -   [ ] Acceptance review.
 -   [ ] CSV import/export.
 -   [ ] Analytics and manual investments.
 

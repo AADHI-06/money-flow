@@ -10,6 +10,8 @@ export function SpaceNav({ scope }: { scope: WorkspaceScope }) {
     { href: `${base}/accounts`, label: "Accounts" },
     { href: `${base}/transactions`, label: "Transactions" },
     { href: `${base}/balances`, label: "Balances" },
+    { href: `${base}/budgets`, label: "Budgets" },
+    { href: `${base}/savings`, label: "Savings" },
     { href: `${base}/members`, label: "Members" },
     { href: `${base}/settings`, label: "Settings" },
   ];

@@ -451,8 +451,13 @@ describe("budgets: what counts as spending", () => {
       remaining_paise: "40000",
       state: "under",
     });
-    const periodStart = (await progress(A, wsA, monthly)).overall.period_start;
-    expect(iso(new Date(periodStart))).toBe(monthStart);
+    // As text: drivers may return DATE as a local-time Date object.
+    const [period] = await db.rows<{ start: string }>(
+      { user: A },
+      "select period_start::text as start from public.budget_progress($1, $2, $3) limit 1",
+      [wsA, today, monthly],
+    );
+    expect(period!.start).toBe(monthStart);
 
     const custom = await createBudget(A, wsA, {
       period: "custom",

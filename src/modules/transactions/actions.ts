@@ -191,6 +191,10 @@ function friendlyDbError(message: string): string | null {
       "That's more than the amount still refundable.",
     ],
     [/reverse the refunds/, "Reverse this transaction's refunds first."],
+    [
+      /this deposit has been withdrawn from the goal/,
+      "This deposit has been withdrawn from its savings goal. Reverse the withdrawal first.",
+    ],
     [/already reversed/, "This transaction has already been reversed."],
     [/only reverse journals they posted/, "You can only reverse entries you recorded."],
   ];
