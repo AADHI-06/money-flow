@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
       ],
       eqeqeq: ["error", "always"],
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      // Raw HTML would defeat the CSP's reliance on React escaping (ADR 0010 Q6).
+      "react/no-danger": "error",
     },
   },
   {

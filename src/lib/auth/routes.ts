@@ -8,7 +8,11 @@
 export const GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"] as const;
 
 /** Reachable without a session. */
-export const PUBLIC_PATHS = [...GUEST_ONLY_PATHS, "/auth/confirm"] as const;
+export const PUBLIC_PATHS = [
+  ...GUEST_ONLY_PATHS,
+  "/auth/confirm",
+  "/api/health",
+] as const;
 
 export const LOGIN_PATH = "/login";
 

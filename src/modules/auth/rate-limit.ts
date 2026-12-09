@@ -26,6 +26,9 @@ export const AUTH_RATE_LIMITS = {
   "invite_respond:ip": { limit: 60, windowSeconds: 15 * 60 },
   // Phase 7 (ADR 0008 §5): CSV imports.
   "import_create:user": { limit: 20, windowSeconds: 60 * 60 },
+  // Phase 10 (ADR 0010 §4, §7): CSV exports and the personal data export.
+  "export:user": { limit: 60, windowSeconds: 60 * 60 },
+  "data_export:user": { limit: 5, windowSeconds: 60 * 60 },
 } as const;
 
 export type RateLimitRule = keyof typeof AUTH_RATE_LIMITS;

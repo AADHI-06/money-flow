@@ -10,6 +10,7 @@ import {
   reportRows,
 } from "@/modules/analytics/report";
 import { getMyProfile } from "@/modules/auth/profile-queries";
+import { consumeRateLimits } from "@/modules/auth/rate-limit";
 import { requireUser } from "@/modules/auth/session";
 import { auditExport } from "@/modules/imports/export";
 import { checkWorkspaceMembership } from "@/modules/workspaces/authorization";
@@ -29,6 +30,12 @@ export async function GET(
   const user = await requireUser();
   const check = await checkWorkspaceMembership(workspaceId, "workspace.view");
   if (!check.ok) return new NextResponse("Not found", { status: 404 });
+  const limit = await consumeRateLimits([{ rule: "export:user", identifier: user.id }]);
+  if (limit !== "allowed")
+    return new NextResponse("Too many exports. Please try again later.", {
+      status: limit === "limited" ? 429 : 503,
+      headers: { "Retry-After": "600" },
+    });
 
   const q = request.nextUrl.searchParams;
   const kind = q.get("report");

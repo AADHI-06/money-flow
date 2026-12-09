@@ -1,17 +1,26 @@
 #!/usr/bin/env node
 /**
- * Runs the full E2E suite (including signed-in tests) against the DEVELOPMENT
- * Supabase project configured in .env.local. Never point this at production.
+ * Runs the full E2E suite (including signed-in tests) against a NON-PRODUCTION
+ * Supabase project: dev (.env.local, the default) or `--target staging`
+ * (.env.staging.local). Refuses production (ADR 0010 §2).
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-if (!existsSync(".env.local")) {
-  console.error(".env.local not found.");
+import { parseTargetArgs, TARGETS } from "./db-target.mjs";
+
+const { target = "dev", rest } = parseTargetArgs(process.argv.slice(2));
+if (target !== "dev" && target !== "staging") {
+  console.error("E2E runs only against --target dev or --target staging.");
   process.exit(1);
 }
-process.loadEnvFile(".env.local");
+const envFile = TARGETS[target];
+if (!existsSync(envFile)) {
+  console.error(`${envFile} not found.`);
+  process.exit(1);
+}
+process.loadEnvFile(envFile);
 
 const required = [
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -22,7 +31,7 @@ const required = [
 ];
 const missing = required.filter((k) => !process.env[k]);
 if (missing.length) {
-  console.error(`Missing in .env.local: ${missing.join(", ")}`);
+  console.error(`Missing in ${envFile}: ${missing.join(", ")}`);
   process.exit(1);
 }
 
@@ -38,7 +47,7 @@ delete env.NEXT_PUBLIC_APP_URL;
 const cli = fileURLToPath(
   new URL("../node_modules/@playwright/test/cli.js", import.meta.url),
 );
-const result = spawnSync(process.execPath, [cli, "test", ...process.argv.slice(2)], {
+const result = spawnSync(process.execPath, [cli, "test", ...rest], {
   stdio: "inherit",
   env,
 });

@@ -194,3 +194,29 @@ test.describe("home screen install", () => {
     );
   });
 });
+
+test.describe("operations and security headers", () => {
+  test("the health check is public and reveals only status", async ({ request }) => {
+    const res = await request.get("/api/health");
+    // The E2E build points at an unreachable placeholder Supabase address
+    // unless a real project is configured.
+    expect([200, 503]).toContain(res.status());
+    expect(res.headers()["cache-control"]).toContain("no-store");
+    const body = await res.json();
+    expect(Object.keys(body).sort()).toEqual(["checks", "status", "version"]);
+    expect(JSON.stringify(body)).not.toMatch(/supabase\.co|key|@/);
+  });
+
+  test("pages send the security headers", async ({ request }) => {
+    const res = await request.get("/login");
+    const h = res.headers();
+    expect(h["x-content-type-options"]).toBe("nosniff");
+    expect(h["x-frame-options"]).toBe("DENY");
+    expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(h["strict-transport-security"]).toContain("max-age=63072000");
+    const csp = h["content-security-policy"];
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain("unsafe-eval");
+  });
+});
