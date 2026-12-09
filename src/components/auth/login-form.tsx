@@ -8,7 +8,7 @@ import { FormField } from "@/components/forms/form-field";
 import { FormMessage } from "@/components/forms/form-message";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { signInAction } from "@/modules/auth/actions";
-import { formError, IDLE } from "@/modules/auth/form-state";
+import { formError, formSuccess, IDLE } from "@/modules/auth/form-state";
 
 const LINK_ERRORS: Record<string, string> = {
   link_invalid: "That link is invalid or has expired. Request a new one.",
@@ -17,9 +17,14 @@ const LINK_ERRORS: Record<string, string> = {
 export function LoginForm() {
   const searchParams = useSearchParams();
   const linkError = LINK_ERRORS[searchParams.get("error") ?? ""];
+  const deleted = searchParams.get("deleted") === "1";
   const [state, formAction, pending] = useActionState(
     signInAction,
-    linkError ? formError(linkError) : IDLE,
+    linkError
+      ? formError(linkError)
+      : deleted
+        ? formSuccess("Your account has been deleted.")
+        : IDLE,
   );
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   const values = state.status === "error" ? state.values : undefined;

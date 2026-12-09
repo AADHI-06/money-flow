@@ -29,6 +29,7 @@ export const AUTH_RATE_LIMITS = {
   // Phase 10 (ADR 0010 §4, §7): CSV exports and the personal data export.
   "export:user": { limit: 60, windowSeconds: 60 * 60 },
   "data_export:user": { limit: 5, windowSeconds: 60 * 60 },
+  "account_delete:user": { limit: 5, windowSeconds: 60 * 60 },
 } as const;
 
 export type RateLimitRule = keyof typeof AUTH_RATE_LIMITS;

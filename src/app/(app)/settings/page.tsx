@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Download } from "lucide-react";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { ProfileForm } from "@/components/settings/profile-form";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -76,8 +79,42 @@ async function SettingsContent() {
             <a href="/forgot-password" className="underline underline-offset-4">
               reset password
             </a>{" "}
-            after signing out. Data export and account deletion arrive in a later phase.
+            after signing out.
           </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Your data</CardTitle>
+          <CardDescription>
+            A ZIP of CSV files: your profile, your Personal workspace, and your own
+            contributions, shares and settlements in shared spaces.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            render={<a href="/api/account/export.zip" download />}
+            variant="outline"
+          >
+            <Download aria-hidden />
+            Download my data
+          </Button>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Delete account</CardTitle>
+          <CardDescription>
+            Deletes your Personal workspace and everything in it, and your sign-in. You
+            leave every shared space; what you recorded there stays, so the other
+            members&apos; balances still add up, and is shown as &ldquo;Former
+            member&rdquo;. If you own a shared space with other members, transfer
+            ownership or close it first. Backups keep deleted data until they expire (up
+            to 7 days).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col">
+          <DeleteAccountForm email={user.email ?? ""} />
         </CardContent>
       </Card>
     </div>

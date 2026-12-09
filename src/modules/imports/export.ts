@@ -166,8 +166,11 @@ export async function exportTransactions(
 export async function auditExport(
   workspaceId: string,
   actorId: string,
-  meta: { rows: number; from: string; to: string; report?: string },
-  action: "export.transactions" | "export.analytics" = "export.transactions",
+  meta: { rows: number; from: string; to: string; report?: string } | { files: number },
+  action:
+    | "export.transactions"
+    | "export.analytics"
+    | "export.personal_data" = "export.transactions",
 ): Promise<void> {
   try {
     const { error } = await createAdminClient().from("audit_logs").insert({

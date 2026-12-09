@@ -1756,6 +1756,7 @@ export type Database = {
         Returns: string;
       };
       decline_invitation: { Args: { p_token: string }; Returns: undefined };
+      delete_my_account: { Args: { p_confirm_email: string }; Returns: Json };
       deposit_to_goal: {
         Args: {
           p_amount_paise: number;
