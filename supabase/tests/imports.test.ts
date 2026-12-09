@@ -416,9 +416,10 @@ describe("commit_import", () => {
     expect(await commit(A, wsA, batch, idem)).toBe(batch);
 
     const rows = await rowsOf(batch);
-    const types = await Promise.all(
-      rows.slice(0, 4).map(async (x) => (await journal(x.journal_id!)).event_type),
-    );
+    // One at a time: remote tests share a single connection.
+    const types: string[] = [];
+    for (const x of rows.slice(0, 4))
+      types.push((await journal(x.journal_id!)).event_type);
     expect(types).toEqual(["expense", "income", "transfer", "credit_card_payment"]);
     expect(rows[4]!.journal_id).toBeNull();
     expect(rows[5]!.journal_id).toBeNull();

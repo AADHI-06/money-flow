@@ -11,6 +11,43 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_import_mappings: {
+        Row: {
+          account_id: string;
+          mapping: NonNullable<Json>;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          mapping: NonNullable<Json>;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          account_id?: string;
+          mapping?: NonNullable<Json>;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_import_mappings_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["workspace_id", "account_id"];
+          },
+          {
+            foreignKeyName: "account_import_mappings_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
       accounts: {
         Row: {
           archived_at: string | null;
@@ -320,6 +357,210 @@ export type Database = {
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      import_batches: {
+        Row: {
+          account_id: string;
+          commit_key: string | null;
+          committed_at: string | null;
+          committed_by: string | null;
+          created_at: string;
+          created_by: string;
+          file_name: string;
+          fingerprint: string;
+          id: string;
+          idempotency_key: string;
+          imported_count: number;
+          mapping: NonNullable<Json>;
+          rejected_count: number;
+          reversed_at: string | null;
+          row_count: number;
+          skipped_count: number;
+          status: Database["public"]["Enums"]["import_status"];
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          commit_key?: string | null;
+          committed_at?: string | null;
+          committed_by?: string | null;
+          created_at?: string;
+          created_by: string;
+          file_name: string;
+          fingerprint: string;
+          id?: string;
+          idempotency_key: string;
+          imported_count?: number;
+          mapping: NonNullable<Json>;
+          rejected_count?: number;
+          reversed_at?: string | null;
+          row_count: number;
+          skipped_count?: number;
+          status?: Database["public"]["Enums"]["import_status"];
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          account_id?: string;
+          commit_key?: string | null;
+          committed_at?: string | null;
+          committed_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          file_name?: string;
+          fingerprint?: string;
+          id?: string;
+          idempotency_key?: string;
+          imported_count?: number;
+          mapping?: NonNullable<Json>;
+          rejected_count?: number;
+          reversed_at?: string | null;
+          row_count?: number;
+          skipped_count?: number;
+          status?: Database["public"]["Enums"]["import_status"];
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_batches_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["workspace_id", "account_id"];
+          },
+          {
+            foreignKeyName: "import_batches_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "import_batches_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      import_rows: {
+        Row: {
+          amount_paise: number | null;
+          batch_id: string;
+          category_id: string | null;
+          category_note: string | null;
+          counter_account_id: string | null;
+          description: string | null;
+          duplicate_of: string | null;
+          duplicate_of_row: number | null;
+          effective_date: string | null;
+          errors: string[];
+          include: boolean;
+          journal_id: string | null;
+          kind: Database["public"]["Enums"]["import_row_kind"];
+          row_no: number;
+          status: Database["public"]["Enums"]["import_row_status"];
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise?: number | null;
+          batch_id: string;
+          category_id?: string | null;
+          category_note?: string | null;
+          counter_account_id?: string | null;
+          description?: string | null;
+          duplicate_of?: string | null;
+          duplicate_of_row?: number | null;
+          effective_date?: string | null;
+          errors?: string[];
+          include?: boolean;
+          journal_id?: string | null;
+          kind: Database["public"]["Enums"]["import_row_kind"];
+          row_no: number;
+          status: Database["public"]["Enums"]["import_row_status"];
+          workspace_id: string;
+        };
+        Update: {
+          amount_paise?: number | null;
+          batch_id?: string;
+          category_id?: string | null;
+          category_note?: string | null;
+          counter_account_id?: string | null;
+          description?: string | null;
+          duplicate_of?: string | null;
+          duplicate_of_row?: number | null;
+          effective_date?: string | null;
+          errors?: string[];
+          include?: boolean;
+          journal_id?: string | null;
+          kind?: Database["public"]["Enums"]["import_row_kind"];
+          row_no?: number;
+          status?: Database["public"]["Enums"]["import_row_status"];
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_rows_batch_fkey";
+            columns: ["workspace_id", "batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "import_rows_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_rows_counter_account_fkey";
+            columns: ["workspace_id", "counter_account_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["workspace_id", "account_id"];
+          },
+          {
+            foreignKeyName: "import_rows_counter_account_fkey";
+            columns: ["workspace_id", "counter_account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "import_rows_duplicate_of_fkey";
+            columns: ["duplicate_of"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_rows_duplicate_of_fkey";
+            columns: ["duplicate_of"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_rows_journal_id_fkey";
+            columns: ["journal_id"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "import_rows_journal_id_fkey";
+            columns: ["journal_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
             referencedColumns: ["id"];
           },
         ];
@@ -1134,6 +1375,10 @@ export type Database = {
           utilization_bp: number;
         }[];
       };
+      cancel_import: {
+        Args: { p_batch_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
       cash_flow_by_month: {
         Args: { p_from: string; p_to: string; p_workspace_id: string };
         Returns: {
@@ -1151,6 +1396,10 @@ export type Database = {
         Returns: undefined;
       };
       close_workspace: { Args: { p_workspace_id: string }; Returns: undefined };
+      commit_import: {
+        Args: { p_batch_id: string; p_idempotency_key: string; p_workspace_id: string };
+        Returns: string;
+      };
       consume_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: boolean;
@@ -1205,6 +1454,18 @@ export type Database = {
           p_name: string;
           p_target_date: string;
           p_target_paise: number;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      create_import: {
+        Args: {
+          p_account_id: string;
+          p_file_name: string;
+          p_fingerprint: string;
+          p_idempotency_key: string;
+          p_mapping: Json;
+          p_rows: Json;
           p_workspace_id: string;
         };
         Returns: string;
@@ -1308,6 +1569,7 @@ export type Database = {
           workspace_type: Database["public"]["Enums"]["workspace_type"];
         }[];
       };
+      purge_stale_imports: { Args: { p_workspace_id: string }; Returns: number };
       reconcile_account: {
         Args: {
           p_account_id: string;
@@ -1482,6 +1744,15 @@ export type Database = {
         };
         Returns: string;
       };
+      reverse_import: {
+        Args: {
+          p_batch_id: string;
+          p_effective_date?: string;
+          p_reason: string;
+          p_workspace_id: string;
+        };
+        Returns: number;
+      };
       reverse_journal: {
         Args: {
           p_effective_date?: string;
@@ -1565,6 +1836,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      update_import_rows: {
+        Args: { p_batch_id: string; p_changes: Json; p_workspace_id: string };
+        Returns: number;
+      };
       update_workspace: {
         Args: { p_name: string; p_workspace_id: string };
         Returns: undefined;
@@ -1608,6 +1883,9 @@ export type Database = {
       category_kind: "income" | "expense";
       goal_movement: "deposit" | "withdrawal";
       goal_status: "active" | "completed" | "archived";
+      import_row_kind: "expense" | "income" | "transfer" | "skip";
+      import_row_status: "ready" | "duplicate" | "invalid";
+      import_status: "draft" | "committed" | "cancelled" | "reversed";
       instrument_type: "upi" | "debit_card" | "other";
       journal_event_type:
         | "opening_balance"
@@ -1774,6 +2052,9 @@ export const Constants = {
       category_kind: ["income", "expense"],
       goal_movement: ["deposit", "withdrawal"],
       goal_status: ["active", "completed", "archived"],
+      import_row_kind: ["expense", "income", "transfer", "skip"],
+      import_row_status: ["ready", "duplicate", "invalid"],
+      import_status: ["draft", "committed", "cancelled", "reversed"],
       instrument_type: ["upi", "debit_card", "other"],
       journal_event_type: [
         "opening_balance",
