@@ -167,7 +167,8 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     -   [x] Acceptance review (accepted 2026-12-09).
 -   [ ] Analytics and manual investments (Phase 8).
     -   [x] ADR 0009 accepted (2026-12-09, Q1–Q6 as recommended).
-    -   [ ] Migration `20261209130000_investments_and_analytics` written and tested locally; awaiting approval to apply to dev.
+    -   [x] Migration `20261209130000_investments_and_analytics` applied to dev (2026-12-09); DB tests pass locally and on dev; inspector clean.
+    -   [ ] Investments and Analytics pages, overview additions, CSV export, E2E.
 
 ## Release
 

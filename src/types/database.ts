@@ -565,6 +565,187 @@ export type Database = {
           },
         ];
       };
+      investment_holdings: {
+        Row: {
+          account_id: string;
+          archived_at: string | null;
+          asset_class: Database["public"]["Enums"]["investment_asset_class"];
+          created_at: string;
+          created_by: string;
+          id: string;
+          idempotency_key: string;
+          name: string;
+          status: Database["public"]["Enums"]["account_status"];
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          archived_at?: string | null;
+          asset_class: Database["public"]["Enums"]["investment_asset_class"];
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          idempotency_key: string;
+          name: string;
+          status?: Database["public"]["Enums"]["account_status"];
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          account_id?: string;
+          archived_at?: string | null;
+          asset_class?: Database["public"]["Enums"]["investment_asset_class"];
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          idempotency_key?: string;
+          name?: string;
+          status?: Database["public"]["Enums"]["account_status"];
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "investment_holdings_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["workspace_id", "account_id"];
+          },
+          {
+            foreignKeyName: "investment_holdings_account_fkey";
+            columns: ["workspace_id", "account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "investment_holdings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      investment_transactions: {
+        Row: {
+          amount_paise: number;
+          created_at: string;
+          created_by: string;
+          effective_date: string;
+          fees_paise: number;
+          holding_id: string;
+          id: string;
+          idempotency_key: string | null;
+          journal_id: string | null;
+          kind: Database["public"]["Enums"]["investment_txn_kind"];
+          proceeds_paise: number;
+          reason: string | null;
+          units_micro: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise: number;
+          created_at?: string;
+          created_by: string;
+          effective_date: string;
+          fees_paise?: number;
+          holding_id: string;
+          id?: string;
+          idempotency_key?: string | null;
+          journal_id?: string | null;
+          kind: Database["public"]["Enums"]["investment_txn_kind"];
+          proceeds_paise?: number;
+          reason?: string | null;
+          units_micro: number;
+          workspace_id: string;
+        };
+        Update: {
+          amount_paise?: number;
+          created_at?: string;
+          created_by?: string;
+          effective_date?: string;
+          fees_paise?: number;
+          holding_id?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          journal_id?: string | null;
+          kind?: Database["public"]["Enums"]["investment_txn_kind"];
+          proceeds_paise?: number;
+          reason?: string | null;
+          units_micro?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "investment_transactions_holding_fkey";
+            columns: ["workspace_id", "holding_id"];
+            isOneToOne: false;
+            referencedRelation: "investment_holdings";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "investment_transactions_journal_id_fkey";
+            columns: ["journal_id"];
+            isOneToOne: false;
+            referencedRelation: "journal_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "investment_transactions_journal_id_fkey";
+            columns: ["journal_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      investment_valuations: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          holding_id: string;
+          id: string;
+          idempotency_key: string;
+          value_paise: number;
+          valued_on: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          holding_id: string;
+          id?: string;
+          idempotency_key: string;
+          value_paise: number;
+          valued_on: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          holding_id?: string;
+          id?: string;
+          idempotency_key?: string;
+          value_paise?: number;
+          valued_on?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "investment_valuations_holding_fkey";
+            columns: ["workspace_id", "holding_id"];
+            isOneToOne: false;
+            referencedRelation: "investment_holdings";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
       invitations: {
         Row: {
           accepted_at: string | null;
@@ -1345,6 +1526,52 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: string };
+      add_valuation: {
+        Args: {
+          p_holding_id: string;
+          p_idempotency_key: string;
+          p_value_paise: number;
+          p_valued_on: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      adjust_holding: {
+        Args: {
+          p_effective_date: string;
+          p_holding_id: string;
+          p_idempotency_key: string;
+          p_reason: string;
+          p_units_change_micro: number;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      analytics_by_account: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          account_id: string;
+          expense_paise: string;
+          income_paise: string;
+        }[];
+      };
+      analytics_by_category: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          amount_paise: string;
+          category_id: string;
+          kind: string;
+        }[];
+      };
+      analytics_flows: {
+        Args: { p_bucket: string; p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          bucket_start: string;
+          expense_paise: string;
+          income_paise: string;
+          investment_gain_paise: string;
+        }[];
+      };
       archive_account: {
         Args: { p_account_id: string; p_workspace_id: string };
         Returns: undefined;
@@ -1355,6 +1582,10 @@ export type Database = {
       };
       archive_category: {
         Args: { p_category_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      archive_holding: {
+        Args: { p_holding_id: string; p_workspace_id: string };
         Returns: undefined;
       };
       archive_payment_instrument: {
@@ -1374,6 +1605,20 @@ export type Database = {
           used_paise: string;
           utilization_bp: number;
         }[];
+      };
+      buy_holding: {
+        Args: {
+          p_amount_paise: number;
+          p_effective_date: string;
+          p_fees_paise: number;
+          p_from_account_id: string;
+          p_holding_id: string;
+          p_idempotency_key: string;
+          p_note: string;
+          p_units_micro: number;
+          p_workspace_id: string;
+        };
+        Returns: string;
       };
       cancel_import: {
         Args: { p_batch_id: string; p_workspace_id: string };
@@ -1458,6 +1703,16 @@ export type Database = {
         };
         Returns: string;
       };
+      create_holding: {
+        Args: {
+          p_account_id: string;
+          p_asset_class: Database["public"]["Enums"]["investment_asset_class"];
+          p_idempotency_key: string;
+          p_name: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
       create_import: {
         Args: {
           p_account_id: string;
@@ -1515,6 +1770,23 @@ export type Database = {
         Returns: string;
       };
       ensure_personal_workspace: { Args: Record<PropertyKey, never>; Returns: string };
+      holding_positions: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          account_id: string;
+          asset_class: Database["public"]["Enums"]["investment_asset_class"];
+          cost_paise: string;
+          first_bought_on: string;
+          holding_id: string;
+          income_paise: string;
+          name: string;
+          realized_paise: string;
+          status: Database["public"]["Enums"]["account_status"];
+          units_micro: string;
+          valuation_paise: string;
+          valued_on: string;
+        }[];
+      };
       leave_workspace: { Args: { p_workspace_id: string }; Returns: undefined };
       link_settlement_account: {
         Args: {
@@ -1534,6 +1806,20 @@ export type Database = {
           settled_in_paise: string;
           settled_out_paise: string;
           share_paise: string;
+        }[];
+      };
+      net_worth_series: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          bank_paise: string;
+          cash_paise: string;
+          investments_market_paise: string;
+          investments_paise: string;
+          liabilities_paise: string;
+          month_end: string;
+          net_worth_market_paise: string;
+          net_worth_paise: string;
+          other_assets_paise: string;
         }[];
       };
       pairwise_balances: {
@@ -1603,6 +1889,19 @@ export type Database = {
           p_funding_account_id: string;
           p_idempotency_key: string;
           p_payment_instrument_id?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      record_holding_income: {
+        Args: {
+          p_amount_paise: number;
+          p_effective_date: string;
+          p_holding_id: string;
+          p_idempotency_key: string;
+          p_income_type: string;
+          p_note: string;
+          p_to_account_id: string;
           p_workspace_id: string;
         };
         Returns: string;
@@ -1789,6 +2088,19 @@ export type Database = {
           withdrawn_paise: string;
         }[];
       };
+      sell_holding: {
+        Args: {
+          p_effective_date: string;
+          p_holding_id: string;
+          p_idempotency_key: string;
+          p_note: string;
+          p_proceeds_paise: number;
+          p_to_account_id: string;
+          p_units_micro: number;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
       set_goal_status: {
         Args: {
           p_goal_id: string;
@@ -1832,6 +2144,15 @@ export type Database = {
           p_name: string;
           p_target_date: string;
           p_target_paise: number;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      update_holding: {
+        Args: {
+          p_asset_class: Database["public"]["Enums"]["investment_asset_class"];
+          p_holding_id: string;
+          p_name: string;
           p_workspace_id: string;
         };
         Returns: undefined;
@@ -1887,6 +2208,18 @@ export type Database = {
       import_row_status: "ready" | "duplicate" | "invalid";
       import_status: "draft" | "committed" | "cancelled" | "reversed";
       instrument_type: "upi" | "debit_card" | "other";
+      investment_asset_class:
+        | "shares"
+        | "mutual_fund"
+        | "etf"
+        | "bond"
+        | "fixed_deposit"
+        | "ppf"
+        | "epf"
+        | "nps"
+        | "gold"
+        | "other";
+      investment_txn_kind: "buy" | "sell" | "income" | "adjustment";
       journal_event_type:
         | "opening_balance"
         | "income"
@@ -2056,6 +2389,19 @@ export const Constants = {
       import_row_status: ["ready", "duplicate", "invalid"],
       import_status: ["draft", "committed", "cancelled", "reversed"],
       instrument_type: ["upi", "debit_card", "other"],
+      investment_asset_class: [
+        "shares",
+        "mutual_fund",
+        "etf",
+        "bond",
+        "fixed_deposit",
+        "ppf",
+        "epf",
+        "nps",
+        "gold",
+        "other",
+      ],
+      investment_txn_kind: ["buy", "sell", "income", "adjustment"],
       journal_event_type: [
         "opening_balance",
         "income",
