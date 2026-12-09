@@ -297,6 +297,22 @@ docs/
     a contribution from your own Personal account)
   - Budgets and Savings pages for Personal and each space, and dashboard cards
 
+- **Phase 7 (CSV import and export)** is built (ADR 0008) and awaiting
+  acceptance. It covers:
+  - a statement import wizard: choose the account and a UTF-8 CSV (up to 1 MB
+    and 2,000 rows), match columns (one signed amount or separate money out
+    and money in columns, a chosen date format, Indian number grouping,
+    Dr/Cr), then review every row
+  - rows checked on the server and again in the database, with the reason for
+    every rejected row; possible duplicates start as Skip, and re-importing a
+    file shows a warning
+  - each row imported as an expense, income, transfer or card payment through
+    the existing posting functions, all in one transaction: if any row fails,
+    nothing is posted
+  - undoing a whole import in one step (reversals, history kept)
+  - a transactions CSV export per workspace and date range, with spreadsheet
+    formulas escaped; only owners and admins import, every member can export
+
   CSV import and analytics come later. See `docs/TASKS.md`.
 
 ### Money handling

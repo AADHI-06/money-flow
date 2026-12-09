@@ -113,6 +113,17 @@ service starts. After a paused project is restored, broadcasts are dropped
 | `savings_goal_progress`                  | `SECURITY INVOKER`. Saved, deposited, withdrawn, the account balance and what all goals on that account hold.                                                                                                                                                                                 |
 | Realtime                                 | `budgets`, `budget_categories`, `savings_goals` and `savings_contributions` send content-free notifications.                                                                                                                                                                                  |
 
+## Implemented model (Phase 7: CSV import, see ADR 0008)
+
+| Object                                                   | Notes                                                                                                                                                                                                                                               |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `import_batches`, `import_rows`                          | Normalised rows only; the file is never stored. Rows are `ready`, `duplicate` or `invalid` (with reasons). Batches are `draft`, `committed`, `cancelled` or `reversed`. Drafts and cancelled batches are purged 7 days after creation.              |
+| `account_import_mappings`                                | The column mapping last committed for each account.                                                                                                                                                                                                 |
+| `create_import`                                          | Re-checks every value, matches categories by name (never creates them), flags duplicates of posted journals (same account, date, amount, direction) and of earlier rows. Owners and admins (Personal: the owner).                                   |
+| `update_import_rows`, `commit_import`                    | Review choices are checked against the account (`private.import_choice_error`). Commit posts every included row through `record_expense` / `record_income` / `record_transfer` / `pay_credit_card` in one transaction, keys `import:<batch>:<row>`. |
+| `cancel_import`, `purge_stale_imports`, `reverse_import` | Cancelling deletes a draft's rows. `reverse_import` reverses every still-posted journal of a batch, refusing while a refund of one is in place.                                                                                                     |
+| Realtime                                                 | `import_batches` sends content-free notifications.                                                                                                                                                                                                  |
+
 ## Rules for new migrations
 
 - Enable RLS on every table exposed through the API, and **explicitly revoke**

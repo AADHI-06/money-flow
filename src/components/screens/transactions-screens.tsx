@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Plus, Tags } from "lucide-react";
+import { ArrowLeftRight, CircleAlert, FileUp, Plus, Tags } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -7,6 +7,7 @@ import { CategoryForm } from "@/components/transactions/category-form";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionForm } from "@/components/transactions/transaction-form";
 import { TransactionList } from "@/components/transactions/transaction-list";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -32,6 +33,7 @@ import {
   type WorkspaceScope,
 } from "@/modules/workspaces/scope";
 
+import { ExportTransactionsForm } from "./import-screens";
 import { ScopedHeader } from "./scoped";
 
 const transactionsRoute = getRoute("/transactions");
@@ -63,6 +65,14 @@ export async function TransactionsScreen({
   );
   const shared = scope.type !== "personal";
   const record = canRecord(scope);
+  const exportProblem =
+    searchParams.export === "too_many"
+      ? "That range has more than 10,000 transactions. Choose a shorter range to export."
+      : searchParams.export === "bad_range"
+        ? "Choose a start date on or before the end date to export."
+        : searchParams.export === "failed"
+          ? "The export didn't work. Please try again."
+          : null;
 
   return (
     <>
@@ -79,6 +89,15 @@ export async function TransactionsScreen({
               <Tags aria-hidden />
               Categories
             </Link>
+            {canManageSetup(scope) ? (
+              <Link
+                href={scopePath(scope, "/imports/new")}
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                <FileUp aria-hidden />
+                Import CSV
+              </Link>
+            ) : null}
             {shared ? (
               <Link
                 href={scopePath(scope, "/contributions/new")}
@@ -106,12 +125,31 @@ export async function TransactionsScreen({
         }
       />
       <div className="flex flex-col gap-4">
+        {exportProblem ? (
+          <Alert variant="destructive" role="alert">
+            <CircleAlert aria-hidden />
+            <AlertDescription>{exportProblem}</AlertDescription>
+          </Alert>
+        ) : null}
         <TransactionFilters
           filters={filters}
           accounts={ctx.accounts.map((a) => ({ id: a.id, name: a.name, type: a.type }))}
           categories={ctx.activeCategories}
           base={scope.base}
         />
+
+        <details className="rounded-lg border px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium">Export to CSV</summary>
+          <div className="mt-3 flex flex-col gap-2">
+            <ExportTransactionsForm scope={scope} today={ctx.today} />
+            <p className="text-xs text-muted-foreground">
+              One line per transaction, up to 10,000 per file.
+              {shared
+                ? " Only this space's transactions; nobody's Personal records are included."
+                : ""}
+            </p>
+          </div>
+        </details>
 
         <p className="text-sm text-muted-foreground" role="status">
           {total === 0

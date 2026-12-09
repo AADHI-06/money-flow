@@ -222,6 +222,18 @@ Details settled while writing the migration
 - A NUL character can't be stored in JSON in PostgreSQL, so the server
   strips control characters from text before sending rows.
 
+- The export's amount is signed by the journal's income and expense lines
+  (money out negative; a refund or an expense reversal positive). Journals
+  with neither, such as transfers and card payments, show their total as a
+  positive amount, and the Type column says what they are. "From account" is
+  the account credited and "To account" the account debited.
+- The audit table has no client write grant, so the export's
+  `export.transactions` audit row is written by the server with the service
+  role, after the caller's membership is checked. It holds only the row count
+  and the date range.
+- The column mapping is stored with the header names it was made for, and
+  reused next time only when a file's headers are the same.
+
 ## Alternatives considered
 
 - **Storing the raw file in Storage.** Rejected: it keeps a copy of a full

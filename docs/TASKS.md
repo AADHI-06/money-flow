@@ -163,7 +163,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     -   [x] Papa Parse installed.
     -   [x] Migration `20261209120000_csv_imports.sql` and DB tests (13, local).
     -   [x] Migration applied to dev (2026-12-09); remote DB tests 13/13; `db:inspect` clean; types regenerated.
-    -   [ ] Import wizard, export route, UI, unit and E2E tests.
+    -   [x] Import wizard, export route, UI, unit tests (40) and E2E (7, dev).
     -   [ ] Acceptance review.
 -   [ ] Analytics and manual investments.
 

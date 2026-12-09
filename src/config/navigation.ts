@@ -1,15 +1,16 @@
 import {
   ArrowLeftRight,
   ChartPie,
+  FileUp,
   HeartHandshake,
   Landmark,
   LayoutDashboard,
-  type LucideIcon,
   PiggyBank,
   Settings,
   TrendingUp,
   User,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -138,6 +139,16 @@ export const APP_ROUTES = [
     section: "finance",
     context: "active",
     plannedPhase: 6,
+  },
+  {
+    href: "/imports",
+    label: "Imports",
+    description:
+      "Import bank and card statements from CSV. Every row is reviewed before anything is recorded.",
+    icon: FileUp,
+    section: "finance",
+    context: "active",
+    plannedPhase: 7,
   },
   {
     href: "/investments",

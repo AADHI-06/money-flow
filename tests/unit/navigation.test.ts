@@ -18,6 +18,7 @@ describe("navigation config", () => {
       "/transactions",
       "/budgets",
       "/savings",
+      "/imports",
       "/investments",
       "/settings",
     ]);
