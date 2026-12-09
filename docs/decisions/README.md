@@ -26,3 +26,4 @@ summarised in `docs/DECISIONS.md`.
 | [0006](0006-phase-5-splits-and-settlements.md)     | Phase 5 splits, member balances, settlements          | Accepted |
 | [0007](0007-phase-6-budgets-and-savings.md)        | Phase 6 budgets, savings goals                        | Accepted |
 | [0008](0008-phase-7-csv-import-export.md)          | Phase 7 CSV import and export                         | Accepted |
+| [0009](0009-phase-8-analytics-and-investments.md)  | Phase 8 analytics and manual investments              | Proposed |

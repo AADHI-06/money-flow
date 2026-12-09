@@ -165,7 +165,8 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     -   [x] Migration applied to dev (2026-12-09); remote DB tests 13/13; `db:inspect` clean; types regenerated.
     -   [x] Import wizard, export route, UI, unit tests (40) and E2E (7, dev).
     -   [x] Acceptance review (accepted 2026-12-09).
--   [ ] Analytics and manual investments.
+-   [ ] Analytics and manual investments (Phase 8).
+    -   [ ] ADR 0009 Proposed (2026-12-09), awaiting approval. No code yet.
 
 ## Release
 
