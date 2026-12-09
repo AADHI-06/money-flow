@@ -81,14 +81,14 @@ export default defineConfig({
     {
       name: "desktop-signed-in",
       testMatch:
-        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports)\.spec\.ts/,
+        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports|investments-analytics)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: SIGNED_IN_STATE },
     },
     {
       name: "mobile-signed-in",
       testMatch:
-        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports)\.spec\.ts/,
+        /(app-shell|accounts|transactions|shared-spaces|splits|budgets-savings|imports|investments-analytics)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Pixel 7"], storageState: SIGNED_IN_STATE },
     },

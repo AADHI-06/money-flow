@@ -166,13 +166,14 @@ export async function exportTransactions(
 export async function auditExport(
   workspaceId: string,
   actorId: string,
-  meta: { rows: number; from: string; to: string },
+  meta: { rows: number; from: string; to: string; report?: string },
+  action: "export.transactions" | "export.analytics" = "export.transactions",
 ): Promise<void> {
   try {
     const { error } = await createAdminClient().from("audit_logs").insert({
       workspace_id: workspaceId,
       actor_id: actorId,
-      action: "export.transactions",
+      action,
       entity_type: "workspace",
       entity_id: workspaceId,
       metadata: meta,

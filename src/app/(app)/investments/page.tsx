@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { RoutePlaceholder } from "@/components/common/route-placeholder";
-import { getRoute } from "@/config/navigation";
+import { InvestmentsScreen } from "@/components/screens/investment-screens";
+import { ScopedRoute, ScreenSkeleton } from "@/components/screens/scoped";
 
-const route = getRoute("/investments");
+export const metadata: Metadata = { title: "Investments" };
 
-export const metadata: Metadata = { title: route.label, description: route.description };
-
-export default function InvestmentsPage() {
-  return <RoutePlaceholder route={route} />;
+export default function Page({ searchParams }: PageProps<"/investments">) {
+  return (
+    <Suspense fallback={<ScreenSkeleton />}>
+      <ScopedRoute
+        render={async (scope) => (
+          <InvestmentsScreen scope={scope} flags={await searchParams} />
+        )}
+      />
+    </Suspense>
+  );
 }

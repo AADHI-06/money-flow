@@ -22,7 +22,8 @@ const ROUTES = [
   { path: "/transactions", heading: "Transactions", context: "Personal" },
   { path: "/budgets", heading: "Budgets", context: "Personal" },
   { path: "/savings", heading: "Savings goals", context: "Personal" },
-  { path: "/investments", heading: "Investments", context: "Active workspace" },
+  { path: "/investments", heading: "Investments", context: "Personal" },
+  { path: "/analytics", heading: "Analytics", context: "Personal" },
 ] as const;
 
 test.beforeEach(async ({ page }) => {

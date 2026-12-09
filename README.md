@@ -313,7 +313,26 @@ docs/
   - a transactions CSV export per workspace and date range, with spreadsheet
     formulas escaped; only owners and admins import, every member can export
 
-  CSV import and analytics come later. See `docs/TASKS.md`.
+- **Phase 8 (analytics and manual investments)** is built and awaiting
+  acceptance (ADR 0009). It covers:
+  - holdings inside investment accounts (asset class, units to 6 decimal
+    places, cost); buying moves money into the investment and only fees
+    are spending; selling costs the units at their average cost and books a
+    realized gain or loss; dividends and interest are income into a bank or
+    cash account; unit adjustments for bonus issues and splits
+  - your own valuations, kept as estimates beside the ledger (which stays at
+    cost), giving unrealized gains and net worth at market value
+  - an Analytics page per workspace: this month, last month, this financial
+    year, the last 12 months or custom dates, grouped by day, week, month or
+    year; income, expenses, cash flow and realized gains, compared with the
+    previous period and the same period last year; breakdowns by category
+    and by account; net worth month by month; CSV export of each report
+  - a "Matches your ledger" check on every report, and the same totals
+    checked against the ledger in database tests
+  - net worth at market value and this month's cash flow on dashboards and
+    on each section of the combined overview (never added together)
+
+  See `docs/TASKS.md`.
 
 ### Money handling
 

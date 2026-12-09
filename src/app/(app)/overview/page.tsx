@@ -13,7 +13,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getRoute, WORKSPACE_CONTEXT_LABELS } from "@/config/navigation";
 import { formatPaise } from "@/lib/money/paise";
-import { getBalanceSummary } from "@/modules/accounts/queries";
+import { todayInTimeZone } from "@/lib/dates/today";
+import { summarizeBalances } from "@/modules/accounts/model";
+import { listAccounts } from "@/modules/accounts/queries";
+import { netWorthAtMarket, thisMonthFlows } from "@/modules/analytics/snapshot";
+import { getMyProfile } from "@/modules/auth/profile-queries";
 import {
   getPersonalWorkspace,
   listMyWorkspaces,
@@ -27,7 +31,8 @@ export const metadata: Metadata = { title: route.label, description: route.descr
 /**
  * Each workspace gets its own labelled card. Totals are never summed across
  * workspaces, and shared balances are never shown as personal cash
- * (docs/FINANCIAL_RULES.md §2 "Combined overview"). Every figure is read as
+ * (docs/FINANCIAL_RULES.md §2 "Combined overview"; ADR 0009 Q6: no grand
+ * total). Every figure is read as
  * the user, so RLS limits it to workspaces they belong to.
  */
 export default function OverviewPage() {
@@ -162,10 +167,19 @@ async function Figures({
   workspaceId: string;
   showNetWorth: boolean;
 }) {
-  const { summary, accountCount } = await getBalanceSummary(workspaceId);
-  if (accountCount === 0) {
+  const [accounts, profile] = await Promise.all([
+    listAccounts(workspaceId),
+    getMyProfile(),
+  ]);
+  if (!accounts.some((a) => a.status === "active")) {
     return <p className="text-xs text-muted-foreground">No accounts yet.</p>;
   }
+  const summary = summarizeBalances(accounts);
+  const today = todayInTimeZone(profile.timezone);
+  const [market, month] = await Promise.all([
+    netWorthAtMarket(workspaceId, accounts, summary),
+    thisMonthFlows(workspaceId, today),
+  ]);
   return (
     <dl className="grid grid-cols-2 gap-2 text-sm">
       <div>
@@ -176,12 +190,24 @@ async function Figures({
           {formatPaise(summary.availableBalance)}
         </dd>
       </div>
-      {showNetWorth ? (
+      <div>
+        <dt className="text-xs text-muted-foreground">
+          {showNetWorth ? "Net worth" : "Space net worth"}
+        </dt>
+        <dd className="font-mono tabular-nums">{formatPaise(summary.netWorth)}</dd>
+      </div>
+      {market !== null ? (
         <div>
-          <dt className="text-xs text-muted-foreground">Net worth</dt>
-          <dd className="font-mono tabular-nums">{formatPaise(summary.netWorth)}</dd>
+          <dt className="text-xs text-muted-foreground">Net worth at market value</dt>
+          <dd className="font-mono tabular-nums">{formatPaise(market)}</dd>
         </div>
       ) : null}
+      <div>
+        <dt className="text-xs text-muted-foreground">Cash flow this month</dt>
+        <dd className="font-mono tabular-nums">
+          {formatPaise(month.cashFlowPaise, { signDisplay: "always" })}
+        </dd>
+      </div>
     </dl>
   );
 }

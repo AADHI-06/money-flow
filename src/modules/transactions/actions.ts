@@ -195,6 +195,10 @@ function friendlyDbError(message: string): string | null {
       /this deposit has been withdrawn from the goal/,
       "This deposit has been withdrawn from its savings goal. Reverse the withdrawal first.",
     ],
+    [
+      /reverse the sale first/,
+      "Units from this purchase have since been sold. Reverse the sale first.",
+    ],
     [/already reversed/, "This transaction has already been reversed."],
     [/only reverse journals they posted/, "You can only reverse entries you recorded."],
   ];

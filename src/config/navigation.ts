@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  ChartLine,
   ChartPie,
   FileUp,
   HeartHandshake,
@@ -153,8 +154,19 @@ export const APP_ROUTES = [
   {
     href: "/investments",
     label: "Investments",
-    description: "Manually tracked holdings and investment transactions.",
+    description:
+      "Holdings you track by hand, with purchases, sales, income and your own valuations.",
     icon: TrendingUp,
+    section: "finance",
+    context: "active",
+    plannedPhase: 8,
+  },
+  {
+    href: "/analytics",
+    label: "Analytics",
+    description:
+      "Income, spending, cash flow and net worth over time, worked out from your ledger.",
+    icon: ChartLine,
     section: "finance",
     context: "active",
     plannedPhase: 8,

@@ -20,6 +20,7 @@ describe("navigation config", () => {
       "/savings",
       "/imports",
       "/investments",
+      "/analytics",
       "/settings",
     ]);
   });

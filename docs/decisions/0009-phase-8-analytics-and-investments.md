@@ -204,6 +204,44 @@ and **Q6 (a)**. The options as proposed are kept below for the record.
 - **Forecasts or "insights".** Excluded: the PRD bans AI-generated insights
   and predictions.
 
+## Implementation notes
+
+Recorded during the build (2026-12-09):
+
+- **Positions are derived, not stored.** §1 says a trigger keeps a
+  holding's units and cost in step. Instead, `holding_positions` derives
+  them each time from the holding's tagged journals that are still posted,
+  plus unit adjustments, so they can't drift. A trigger on journal
+  reversal (`private.check_holding_after_reversal`) refuses a reversal that
+  would leave negative units or cost.
+- **Unit adjustments** are for owners and admins only, like other changes
+  to a holding's setup. Members buy, sell, record income and add
+  valuations.
+- **Archiving** is allowed only once a holding has no units and no cost.
+- **Valuations** may be entered as a total or as a price per unit; the
+  server multiplies by the units held now, rounding half up to the paisa.
+- **Market value over time.** In `net_worth_series` a holding's valuation
+  is used for a month end only if it is no older than the holding's last
+  purchase, sale or adjustment on or before that date; otherwise the
+  holding counts at cost.
+- **By account.** Each income or expense line is attributed to the first
+  account line on the other side of its journal. Lines with none (for
+  example a split expense another member paid from their own account) show
+  as "No account of this space".
+- **Ranges.** Custom ranges are limited to 20 years. A grouping that would
+  give more than 400 groups is made coarser, and the page says so. The
+  net worth chart shows at least the 12 months ending with the range.
+- **Comparisons.** Whole-month ranges compare with the same number of whole
+  months before; other ranges with the same number of days. "Same period
+  last year" turns 29 February into the 28th.
+- **Reconciliation on the page.** "Matches your ledger" is shown when the
+  category and account breakdowns add up to the totals and, for ranges
+  ending today or later, net worth at cost equals today's account
+  balances. The database tests check every report against sums taken
+  directly from `ledger_entries`.
+- **Export** writes an `export.analytics` audit entry, like the
+  transactions export.
+
 ## Consequences
 
 **Positive:**

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPaise, type Paise } from "@/lib/money/paise";
 
@@ -6,10 +8,12 @@ interface MetricSlotProps {
   definition: string;
   /** Ledger-derived amount. Omit when there is no data; never pass a guess. */
   value?: Paise | null;
+  /** Optional extra line under the definition. */
+  extra?: ReactNode;
 }
 
 /** Dashboard metric showing a real amount or an explicit "no data" marker. */
-export function MetricSlot({ label, definition, value }: MetricSlotProps) {
+export function MetricSlot({ label, definition, value, extra }: MetricSlotProps) {
   const hasValue = value !== undefined && value !== null;
   return (
     <Card>
@@ -26,6 +30,7 @@ export function MetricSlot({ label, definition, value }: MetricSlotProps) {
           )}
         </CardTitle>
         <p className="text-xs text-muted-foreground">{definition}</p>
+        {extra}
       </CardHeader>
     </Card>
   );

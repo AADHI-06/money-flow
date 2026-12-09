@@ -26,6 +26,7 @@ import {
   listBudgets,
   type ProgressLine,
 } from "@/modules/budgets/queries";
+import { netWorthAtMarket } from "@/modules/analytics/snapshot";
 import { listGoals } from "@/modules/savings/queries";
 import { requireUser } from "@/modules/auth/session";
 import { memberBalances, myShareBetween } from "@/modules/splits/queries";
@@ -124,12 +125,14 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
   }
 
   const months = lastNMonths(ctx.today, 6);
-  const [flow, categories, recent, contributions, members] = await Promise.all([
+  const summary = summarizeBalances(ctx.accounts);
+  const [flow, categories, recent, contributions, members, market] = await Promise.all([
     cashFlowByMonth(ctx.workspaceId, months[0]!, monthEnd(ctx.today)),
     totalsByCategory(ctx.workspaceId, thisMonth, monthEnd(ctx.today)),
     recentTransactions(ctx.workspaceId, 5),
     shared ? contributionsByMember(scope.id) : Promise.resolve([]),
     shared ? getMemberDirectory(scope.id) : Promise.resolve([]),
+    netWorthAtMarket(scope.id, ctx.accounts, summary),
   ]);
   const byMonth = new Map(flow.map((f) => [f.month, f]));
   const series = months.map((m) => ({
@@ -144,7 +147,11 @@ export async function DashboardScreen({ scope }: { scope: WorkspaceScope }) {
     <>
       {header}
       <div className="flex flex-col gap-6">
-        <BalanceSummaryCards summary={summarizeBalances(ctx.accounts)} />
+        <BalanceSummaryCards
+          summary={summary}
+          netWorthMarket={market}
+          analyticsHref={scopePath(scope, "/analytics")}
+        />
 
         {splitCard}
 
