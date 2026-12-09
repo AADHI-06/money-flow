@@ -297,8 +297,8 @@ docs/
     a contribution from your own Personal account)
   - Budgets and Savings pages for Personal and each space, and dashboard cards
 
-- **Phase 7 (CSV import and export)** is built (ADR 0008) and awaiting
-  acceptance. It covers:
+- **Phase 7 (CSV import and export)** is built and accepted (2026-12-09,
+  ADR 0008). It covers:
   - a statement import wizard: choose the account and a UTF-8 CSV (up to 1 MB
     and 2,000 rows), match columns (one signed amount or separate money out
     and money in columns, a chosen date format, Indian number grouping,
