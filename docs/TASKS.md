@@ -146,7 +146,8 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
           `E2E_USER2_EMAIL` and `E2E_USER2_PASSWORD`).
 -   [x] Expense splitting and settlements (Phase 5).
 -   [x] Realtime shared updates (Phase 4).
--   [ ] Budgets and savings.
+-   [ ] Budgets and savings (Phase 6).
+    -   [ ] ADR 0007 Proposed (2026-12-09), awaiting approval. No code yet.
 -   [ ] CSV import/export.
 -   [ ] Analytics and manual investments.
 
