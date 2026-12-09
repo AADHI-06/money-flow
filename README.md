@@ -313,8 +313,8 @@ docs/
   - a transactions CSV export per workspace and date range, with spreadsheet
     formulas escaped; only owners and admins import, every member can export
 
-- **Phase 8 (analytics and manual investments)** is built and awaiting
-  acceptance (ADR 0009). It covers:
+- **Phase 8 (analytics and manual investments)** is built and accepted
+  (2026-12-09, ADR 0009). It covers:
   - holdings inside investment accounts (asset class, units to 6 decimal
     places, cost); buying moves money into the investment and only fees
     are spending; selling costs the units at their average cost and books a

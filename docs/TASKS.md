@@ -165,12 +165,12 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     -   [x] Migration applied to dev (2026-12-09); remote DB tests 13/13; `db:inspect` clean; types regenerated.
     -   [x] Import wizard, export route, UI, unit tests (40) and E2E (7, dev).
     -   [x] Acceptance review (accepted 2026-12-09).
--   [ ] Analytics and manual investments (Phase 8).
+-   [x] Analytics and manual investments (Phase 8, accepted 2026-12-09).
     -   [x] ADR 0009 accepted (2026-12-09, Q1–Q6 as recommended).
     -   [x] Migration `20261209130000_investments_and_analytics` applied to dev (2026-12-09); DB tests pass locally and on dev; inspector clean.
     -   [x] App layer: `/investments` (holdings, buy, sell, income, valuations, unit adjustments, archive), `/analytics` (ranges, groupings, comparisons, category and account breakdowns, net worth, CSV export) and the same under `/spaces/[id]`; dashboard and combined overview additions; space tabs; navigation.
     -   [x] Unit tests (`tests/unit/investments.test.ts` 14, `tests/unit/analytics.test.ts` 8) and E2E (`tests/e2e/investments-analytics.spec.ts` 7, dev).
-    -   [ ] Acceptance review.
+    -   [x] Acceptance review (accepted 2026-12-09).
 
 ## Release
 
