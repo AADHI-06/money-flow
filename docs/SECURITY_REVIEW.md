@@ -1,20 +1,30 @@
 # Security review (Phase 10)
 
-The checklist from ADR 0010 §4. It is done once on dev (this record) and
-**repeated on staging before go-live**. Each item says what was checked,
-how, and the result. "Staging" items stay open until staging exists.
+The checklist from ADR 0010 §4, on the one database that serves the live
+site (ADR 0011: there is no staging). Each item says what was checked, how,
+and the result.
 
-Last updated: 2026-12-09.
+Last updated: 2026-12-19.
 
 ## 1. RLS and grants
 
-| Check | How | Dev | Staging |
-|---|---|---|---|
-| RLS on every public and private table | `npm run db:inspect -- --target dev` | Pass, no problems | Open |
-| API roles have only the intended grants and function EXECUTE rights | same (allowlist in `scripts/inspect-db-security.mjs`) | Pass | Open |
-| Every SECURITY DEFINER function has a fixed `search_path` | same | Pass | Open |
-| Users A/B/C matrix (`docs/SECURITY.md` §9) and per-phase DB tests | `npm run test:db`; `npm run test:db:remote -- --target dev` | 281 pass on PGlite | Open |
-| Supabase security and performance advisors | Dashboard → Advisors | Not run | Open |
+| Check | How | Result |
+|---|---|---|
+| RLS on every public and private table | `npm run db:inspect` | Pass, no problems (2026-12-19) |
+| API roles have only the intended grants and function EXECUTE rights | same (allowlist in `scripts/inspect-db-security.mjs`) | Pass |
+| Every SECURITY DEFINER function has a fixed `search_path` | same | Pass |
+| Users A/B/C matrix (`docs/SECURITY.md` §9) and per-phase DB tests | `npm run test:db`; `npm run test:db:remote` | Pass on PGlite and on the hosted database (2026-12-09) |
+| Supabase security advisor | Dashboard → Advisors | Reviewed 2026-12-19, nothing to fix (below) |
+
+Supabase's security advisor reports, all expected:
+
+- 62 SECURITY DEFINER functions callable by signed-in users: these are the
+  app's RPCs. Each checks membership and role itself, and the inspection
+  allowlist above names exactly these.
+- RLS on with no policies on `private.rate_limit_buckets` and
+  `private.workspace_purges`: no API access at all, as intended.
+- Leaked-password protection off: a paid-plan feature; the app enforces a
+  10-character minimum with letters and digits instead.
 
 New in Phase 10: `public.delete_my_account` (authenticated only) and
 `private.purge_allowed` (a yes/no for the current transaction, callable by
@@ -33,6 +43,7 @@ caller has been verified:
 | `src/modules/auth/rate-limit.ts` | Rate-limit buckets live in `private`; anonymous callers (sign-in) must be limited too. Keys are SHA-256 hashes. |
 | `src/modules/imports/export.ts` (`auditExport`) | `audit_logs` has no client write grant. Runs after membership (or, for the personal export, sign-in) is verified. |
 | `src/modules/account/actions.ts` | Deleting the auth user needs the Admin API. Runs only after `delete_my_account` succeeded for the same signed-in user. |
+| `src/app/api/health/route.ts` | Public, so no user to run as; `anon` has no table grants. Reads one system category ID (no user data) and returns only up/down. |
 
 - Client code cannot import `@/lib/supabase/admin` or `@/config/env.server`:
   an ESLint rule for `src/components` and `src/hooks`, plus `server-only`,
@@ -40,7 +51,7 @@ caller has been verified:
 - Secrets in the client bundle: after `npm run build`, search `.next/static`
   for `SUPABASE_SERVICE_ROLE_KEY`'s value and `SUPABASE_DB_URL`. Run on
   each environment's build (CI uses placeholders, so its build can't leak
-  real values). **Open for staging and production builds.**
+  real values). **Open: check the first Vercel build.**
 - Secret scanning: gitleaks runs in CI on every push.
 
 ## 3. Headers
@@ -55,8 +66,9 @@ tests and an E2E check:
   `frame-ancestors 'none'`; `upgrade-insecure-requests` on HTTPS.
   `'unsafe-inline'` is acceptable because React escapes output and the
   `react/no-danger` lint rule forbids raw HTML.
-- On staging, deploy first with `CSP_REPORT_ONLY=1`, check the browser
-  console on every page, then remove it. **Open.**
+- On the first deployment, check the browser console on every page for
+  CSP reports. `CSP_REPORT_ONLY=1` in Vercel switches to report-only if
+  something is blocked. **Open.**
 - HSTS two years with subdomains; `X-Frame-Options: DENY`; `nosniff`;
   strict-origin-when-cross-origin referrer; camera, microphone,
   geolocation and payment disabled.
@@ -110,10 +122,12 @@ redirects; covered by E2E).
   every signed-in page in light and dark (dev). Fixed: names of the account
   menu and workspace switcher (2.5.3), destructive button contrast,
   focusable chart SVG inside `aria-hidden`.
-- Manual keyboard and screen-reader pass: **open** (staging).
+- Manual keyboard and screen-reader pass: **open** (on the live site).
 
 ## Open before go-live
 
-- Every "Open" item above, on staging.
-- Error tracking (Q5, Sentry) is configured with the production project.
-- Performance targets with the 20,000-journal seed (ADR 0010 §8), on staging.
+- The bundle secret search and CSP console check on the first Vercel build.
+- Error tracking: replaced by Vercel logs and the keep-alive failure email
+  (ADR 0011).
+- Performance with a large data set: not run; at a few users the database
+  stays small (17 MB of 500 MB).

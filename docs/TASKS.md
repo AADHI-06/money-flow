@@ -176,18 +176,17 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 
 -   [x] ADR 0010 (Phase 10 production readiness) accepted (2026-12-09, Q1–Q8 as recommended).
 -   [x] Install to the iPhone/Android home screen (manifest, icons, iOS metadata, safe areas).
--   [x] Guarded database targets (`--target`, fingerprints, `--confirm prod`).
--   [x] CI workflow and on-demand staging workflow.
+-   [x] ADR 0011 (free-tier hosting on one environment) accepted (2026-12-19): Vercel Hobby, Supabase Free, Gmail SMTP; no staging, Resend, Sentry or paid uptime.
+-   [x] One fingerprint-checked database project (`scripts/db-project.mjs`).
+-   [x] CI workflow; daily keep-alive workflow (`/api/health` runs a real query).
 -   [x] Security headers, export rate limits, `/api/health`, `logEvent` logging.
 -   [x] Download my data and Delete my account (app layer, unit and E2E tests).
     -   [x] Migration `20261209150000_account_deletion` written; DB tests pass on PGlite.
-    -   [x] Applied to dev (2026-12-09); types regenerated (unchanged); remote DB tests and deletion E2E pass on dev.
+    -   [x] Applied (2026-12-09); types regenerated (unchanged); remote DB tests and deletion E2E pass.
 -   [x] Automated accessibility checks (WCAG 2.2 AA) and fixes.
--   [ ] Security review: dev done (`docs/SECURITY_REVIEW.md`); staging items open.
+-   [x] Docker-free backup and restore (`npm run db:backup`, `db:restore`), round-trip tested.
+-   [ ] Back up the test data, remove it, and restore-test on the hosted database.
+-   [ ] Vercel project, environment variables, Supabase URL settings, Gmail SMTP, `APP_URL` variable (`docs/OPERATIONS.md` → First deployment).
+-   [ ] Security review items for the first Vercel build (`docs/SECURITY_REVIEW.md`).
+-   [ ] Smoke test on the live site, including iPhone home-screen install.
 -   [ ] Manual accessibility pass (keyboard, screen reader).
--   [ ] Staging and production projects created; fingerprints recorded; Vercel set up.
--   [ ] Error tracking (Sentry) and uptime monitor.
--   [ ] Performance targets with the 20,000-journal seed (staging).
--   [ ] Backup/restore drill.
--   [ ] Staging acceptance.
--   [ ] Production deployment.

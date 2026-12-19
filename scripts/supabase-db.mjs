@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * Runs a Supabase CLI database command against the chosen target's
- * SUPABASE_DB_URL, without passing the connection string through a shell and
- * with it redacted from all output (ADR 0010 §2).
+ * Runs a Supabase CLI database command against the project's
+ * SUPABASE_DB_URL (.env.local), without passing the connection string through
+ * a shell and with it redacted from all output (ADR 0011).
  *
- *   node scripts/supabase-db.mjs push --target dev --dry-run
- *   node scripts/supabase-db.mjs push --target staging --yes
- *   node scripts/supabase-db.mjs push --target prod --confirm prod --yes
- *   node scripts/supabase-db.mjs types --target dev   # writes src/types/database.ts
+ *   node scripts/supabase-db.mjs push --dry-run
+ *   node scripts/supabase-db.mjs push --yes
+ *   node scripts/supabase-db.mjs types   # writes src/types/database.ts
  *
  * Only push, lint, diff, dump and types are allowed: nothing that resets or
  * seeds a database.
@@ -16,28 +15,15 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { selectTarget } from "./db-target.mjs";
+import { normalizeDbUrl, selectProject } from "./db-project.mjs";
 
 const [subcommand, ...argv] = process.argv.slice(2);
-const { rest } = selectTarget(argv);
+const { rest } = selectProject(argv);
 
 const rawDbUrl = process.env.SUPABASE_DB_URL;
 if (!rawDbUrl) {
   console.error("SUPABASE_DB_URL is not set (expected in .env.local).");
   process.exit(1);
-}
-
-/**
- * Supabase shows the connection string with the raw password. Characters
- * such as "/" or "#" in the password break URL parsing, so percent-encode the
- * password component unless it already looks encoded.
- */
-function normalizeDbUrl(url) {
-  const match = url.match(/^(postgres(?:ql)?:\/\/[^:/@]+:)(.*)(@[^@/]+\/.*)$/s);
-  if (!match) return url;
-  const [, prefix, password, suffix] = match;
-  if (/%[0-9A-Fa-f]{2}/.test(password)) return url;
-  return `${prefix}${encodeURIComponent(password)}${suffix}`;
 }
 
 const dbUrl = normalizeDbUrl(rawDbUrl);

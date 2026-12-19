@@ -1,34 +1,38 @@
 import { connection, NextResponse } from "next/server";
 
-import { getPublicEnv } from "@/config/env.public";
 import { logEvent } from "@/lib/log";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Liveness and dependency check for uptime monitoring (ADR 0010 §6).
- * Public and unauthenticated, so it reveals up/down and
- * nothing else: no version, project, keys, counts or user data.
+ * Liveness check that also runs one real database query (ADR 0011).
+ *
+ * The free Supabase plan pauses a project after a week with too few database
+ * queries, so the daily keep-alive workflow calls this endpoint. Public and
+ * unauthenticated, it reveals up/down and nothing else: no version, project,
+ * keys, counts or user data. The query reads one built-in category ID (no
+ * user data) and its result is never returned.
  */
 export async function GET() {
   await connection();
   const started = Date.now();
   let database = false;
   try {
-    const env = getPublicEnv();
-    const res = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/health`, {
-      headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
-      cache: "no-store",
-      signal: AbortSignal.timeout(3000),
-    });
-    database = res.ok;
+    const { error } = await createAdminClient()
+      .from("categories")
+      .select("id")
+      .is("workspace_id", null)
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(3000));
+    database = !error;
   } catch {
     database = false;
   }
   const durationMs = Date.now() - started;
-  if (!database) logEvent("error", "health.supabase_unreachable", { durationMs });
+  if (!database) logEvent("error", "health.database_unreachable", { durationMs });
   return NextResponse.json(
     {
       status: database ? "ok" : "degraded",
-      checks: { supabase: database ? "ok" : "unreachable" },
+      checks: { database: database ? "ok" : "unreachable" },
     },
     { status: database ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );

@@ -36,3 +36,7 @@ supabase/.temp/
 *.pem
 *.log
 .vercel
+
+# Database backups hold real financial data (npm run db:backup)
+/backups/
+*.backup

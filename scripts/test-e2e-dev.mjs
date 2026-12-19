@@ -1,21 +1,18 @@
 #!/usr/bin/env node
 /**
- * Runs the full E2E suite (including signed-in tests) against a NON-PRODUCTION
- * Supabase project: dev (.env.local, the default) or `--target staging`
- * (.env.staging.local). Refuses production (ADR 0010 §2).
+ * Runs the full E2E suite (including signed-in tests) against the Supabase
+ * project in .env.local. That is the live database (ADR 0011): the signed-in
+ * tests sign in as E2E_USER_EMAIL and create records in that test account's
+ * own workspaces, which RLS keeps invisible to everyone else. Run it when
+ * checking a release, not routinely.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { parseTargetArgs, TARGETS } from "./db-target.mjs";
+import { ENV_FILE as envFile } from "./db-project.mjs";
 
-const { target = "dev", rest } = parseTargetArgs(process.argv.slice(2));
-if (target !== "dev" && target !== "staging") {
-  console.error("E2E runs only against --target dev or --target staging.");
-  process.exit(1);
-}
-const envFile = TARGETS[target];
+const rest = process.argv.slice(2);
 if (!existsSync(envFile)) {
   console.error(`${envFile} not found.`);
   process.exit(1);

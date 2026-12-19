@@ -1,6 +1,10 @@
 # 0010: Phase 10 production readiness
 
 - **Status:** Accepted (2026-12-09, with Q1–Q8 answered as recommended)
+- **Partly replaced by:** [ADR 0011](0011-free-tier-single-environment.md) (2026-12-19).
+  Staging, the Pro plan, Resend, Sentry, the paid uptime monitor and the
+  Mumbai region no longer apply; the security, export, deletion and
+  accessibility work stands.
 - **Date:** 2026-12-09
 - **Area:** deployment, security, operations, privacy
 

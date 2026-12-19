@@ -1,0 +1,29 @@
+# Keeps the free Supabase project from pausing (ADR 0011).
+#
+# Supabase pauses a Free plan project after a week with too few database
+# queries. Once a day this calls the app's public /api/health, which runs one
+# small query. If the app or the database is down the run fails, and GitHub
+# emails the repository owner, so it doubles as a free uptime alert.
+#
+# Setup: Settings > Secrets and variables > Actions > Variables > New
+# repository variable APP_URL = the deployed URL (https://<app>.vercel.app).
+# No secrets are needed. Until APP_URL is set, the job is skipped.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily, 08:47 IST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the health check
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors "${APP_URL%/}/api/health"

@@ -46,9 +46,9 @@ phases that first need them. See `docs/decisions/`.
 
 - Node.js 22 LTS (`>=22.12`; see `.nvmrc`)
 - npm 10+ (the repository uses `package-lock.json`)
-- A **development** Supabase project (hosted), or Docker for a local stack.
-  Required to sign in from Phase 1 onward. Never use the production project
-  for development or tests.
+- The Supabase project (hosted, free plan). There is one: the live site and
+  `npm run dev` share it (ADR 0011), so local testing is real use.
+  Deployment and backups: `docs/OPERATIONS.md`.
 
 ## Getting started
 
@@ -62,9 +62,9 @@ Without valid Supabase settings, every app route returns
 `503 Service is not configured`. It fails closed, and the response never
 contains configuration values.
 
-### Supabase setup (development project)
+### Supabase setup
 
-1. Create a Supabase project for development. In `.env.local`, fill in:
+1. In `.env.local`, fill in the project's settings:
    - the project URL (`https://<ref>.supabase.co`, not the `/rest/v1`
      endpoint)
    - the anon or publishable key, and the service-role or secret key
@@ -73,39 +73,40 @@ contains configuration values.
      automatically.
 2. Apply the migrations:
    ```bash
-   npm run db:push -- --target dev --dry-run    # shows what would be applied
-   npm run db:push -- --target dev --yes        # applies supabase/migrations/* (dev only)
+   npm run db:backup                # always first, once there is data
+   npm run db:push -- --dry-run     # shows what would be applied
+   npm run db:push -- --yes         # applies supabase/migrations/*
    ```
    `scripts/supabase-db.mjs` runs the Supabase CLI without exposing the
-   connection string in any output. With Docker you can use a local stack
-   instead (`npx supabase start`), which reads `supabase/config.toml`.
+   connection string in any output. Every database script checks the
+   project fingerprint in `scripts/db-project.json` first.
 3. In the dashboard, under **Authentication**:
    - Enable **Confirm email**. Set the minimum password length to 10 and
      require letters and digits.
-   - Set **Site URL** to your app URL, and add
-     `http://localhost:3000/auth/confirm` to the redirect URLs.
+   - Set **Site URL** to the deployed app URL, and add
+     `https://<app>.vercel.app/**` and `http://localhost:3000/**` to the
+     redirect URLs.
    - Replace the **Confirm signup** and **Reset password** email templates
      with `supabase/templates/confirmation.html` and `recovery.html`. They
      use token-hash links, which work across devices.
-   - Configure a real SMTP provider before inviting anyone. The built-in
-     sender is heavily rate-limited.
+   - Set up Gmail SMTP (`docs/OPERATIONS.md`). The built-in sender only
+     delivers to members of your Supabase organisation.
 4. After any migration:
    - regenerate the database types with `npm run db:types`
-   - verify with `npm run db:inspect -- --target dev` and
-     `npm run test:db:remote -- --target dev` (see
+   - verify with `npm run db:inspect` and `npm run test:db:remote` (see
      below)
 
-`supabase/config.toml` applies only to a local stack. The hosted dashboard
+`supabase/config.toml` is not used by the hosted project; the dashboard
 settings above mirror it.
 
 ### Environment variables
 
-| Variable                        | Exposure         | Purpose                                          |
-| ------------------------------- | ---------------- | ------------------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Browser + server | Supabase project URL                             |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server | Public anon key (all access goes through RLS)    |
-| `NEXT_PUBLIC_APP_URL`           | Browser + server | Canonical app URL, used in email links           |
-| `SUPABASE_SERVICE_ROLE_KEY`     | **Server only**  | Bypasses RLS. Used only by the auth rate limiter |
+| Variable                        | Exposure         | Purpose                                                                 |
+| ------------------------------- | ---------------- | ----------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Browser + server | Supabase project URL                                                    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server | Public anon key (all access goes through RLS)                           |
+| `NEXT_PUBLIC_APP_URL`           | Browser + server | Canonical app URL, used in email links                                  |
+| `SUPABASE_SERVICE_ROLE_KEY`     | **Server only**  | Bypasses RLS. Rate limiter, data export, account deletion, health check |
 
 Validation lives in `src/config/env.schema.ts` (Zod).
 
@@ -118,27 +119,29 @@ Validation lives in `src/config/env.schema.ts` (Zod).
 
 ## Scripts
 
-| Command                    | What it does                                                           |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`              | Development server (Turbopack)                                         |
-| `npm run build`            | Production build (includes TypeScript check)                           |
-| `npm run start`            | Serve the production build                                             |
-| `npm run lint`             | ESLint (Next.js core-web-vitals + TypeScript rules)                    |
-| `npm run typecheck`        | Generate route types, then `tsc --noEmit`                              |
-| `npm run format`           | Prettier write (with Tailwind class sorting)                           |
-| `npm run format:check`     | Prettier check                                                         |
-| `npm test`                 | All Vitest suites: unit and database security tests                    |
-| `npm run test:unit`        | Unit tests only                                                        |
-| `npm run test:db`          | Migrations and RLS/security tests in in-process PostgreSQL             |
-| `npm run test:watch`       | Vitest in watch mode                                                   |
-| `npm run test:e2e:install` | Download the Playwright Chromium browser (once)                        |
-| `npm run test:e2e`         | Builds into `.next-e2e/` and runs Playwright on port 3210              |
-| `npm run check`            | format:check, lint, typecheck, and all Vitest suites                   |
-| `npm run db:push`          | Apply migrations (`--target dev\|staging\|prod`, `--dry-run`, `--yes`) |
-| `npm run db:types`         | Regenerate `src/types/database.ts` from the dev database               |
-| `npm run db:inspect`       | Read-only audit of RLS, grants, and functions (`--target …`)           |
-| `npm run test:db:remote`   | Security tests and API checks (`--target dev\|staging`)                |
-| `npm run test:e2e:dev`     | Full E2E, including signed-in tests, on the dev project                |
+| Command                    | What it does                                                       |
+| -------------------------- | ------------------------------------------------------------------ |
+| `npm run dev`              | Development server (Turbopack)                                     |
+| `npm run build`            | Production build (includes TypeScript check)                       |
+| `npm run start`            | Serve the production build                                         |
+| `npm run lint`             | ESLint (Next.js core-web-vitals + TypeScript rules)                |
+| `npm run typecheck`        | Generate route types, then `tsc --noEmit`                          |
+| `npm run format`           | Prettier write (with Tailwind class sorting)                       |
+| `npm run format:check`     | Prettier check                                                     |
+| `npm test`                 | All Vitest suites: unit and database security tests                |
+| `npm run test:unit`        | Unit tests only                                                    |
+| `npm run test:db`          | Migrations and RLS/security tests in in-process PostgreSQL         |
+| `npm run test:watch`       | Vitest in watch mode                                               |
+| `npm run test:e2e:install` | Download the Playwright Chromium browser (once)                    |
+| `npm run test:e2e`         | Builds into `.next-e2e/` and runs Playwright on port 3210          |
+| `npm run check`            | format:check, lint, typecheck, and all Vitest suites               |
+| `npm run db:push`          | Apply migrations (`--dry-run`, `--yes`)                            |
+| `npm run db:backup`        | Save all data to `backups/` (git-ignored); no Docker needed        |
+| `npm run db:restore`       | Load a backup into an empty project (`<file> --yes`)               |
+| `npm run db:types`         | Regenerate `src/types/database.ts` from the database               |
+| `npm run db:inspect`       | Read-only audit of RLS, grants, and functions                      |
+| `npm run test:db:remote`   | Security tests and API checks on the hosted database (rolled back) |
+| `npm run test:e2e:dev`     | Full E2E, including signed-in tests, on the hosted database        |
 
 ### Database security tests
 
@@ -149,16 +152,16 @@ schema, the `anon`, `authenticated` and `service_role` roles, and
 Supabase's default grants. The tests then run the security matrix from
 `docs/SECURITY.md` §9 as the real API roles, with JWT claims.
 
-`npm run test:db:remote` runs the same suite against the **real dev
-database** (`SUPABASE_DB_URL`):
+`npm run test:db:remote` runs the same suite against the **hosted
+database** (`SUPABASE_DB_URL`), after a migration:
 
 - Each test file runs inside one transaction that is rolled back, so
   nothing persists.
 - It also runs `supabase/tests/api.remote.test.ts`, which goes through
   Supabase Auth and the REST API as two synthetic users
   (`rls-api-a@example.test`, `rls-api-b@example.test`).
-- Those users are reused across runs. They cannot be deleted while they own
-  a Personal workspace, by design.
+- Those users are reused across runs and see only their own empty
+  workspaces.
 
 `npm run db:inspect` prints RLS flags, API-role grants, function privileges,
 and policies. It fails if any of them is broader than intended.
@@ -171,16 +174,15 @@ flows run in full: route protection, auth pages, validation, and
 fail-closed behaviour.
 
 `npm run test:e2e:dev` runs everything, including the signed-in tests,
-against the dev project and test user in `.env.local`:
+against the hosted database and the test user in `.env.local`. That is the
+live database, so run it when checking a release, not routinely. The tests
+write only inside the test user's own workspaces:
 
 - The test user signs in once (`tests/e2e/auth.setup.ts`) and the session is
   reused, which keeps the run under the app's own sign-in rate limit.
 - The sign-out test runs last, because signing out revokes the user's
   sessions.
 - Concurrency is capped at 2 workers for remote runs.
-
-Never point migration, seed, or test commands at a production Supabase
-project.
 
 ## Project structure
 
@@ -335,19 +337,21 @@ docs/
 
   See `docs/TASKS.md`.
 
-- **Phase 10 (production readiness)** is in progress (ADR 0010). Built:
-  - database scripts that take an explicit, fingerprint-checked target
-    (`--target dev|staging|prod`, plus `--confirm prod`)
+- **Phase 10 (production readiness)** is in progress (ADR 0010, with
+  hosting simplified to free tiers by ADR 0011). Built:
+  - one Supabase project for the live site; every database script checks
+    its recorded fingerprint first
+  - `npm run db:backup` / `db:restore`, Docker-free and tested end to end
   - GitHub Actions CI (format, lint, types, tests, build, audit, signed-out
-    E2E, secret scan) and an on-demand staging workflow
+    E2E, secret scan) and a daily keep-alive that stops the free database
+    pausing
   - security headers (CSP, HSTS and others), rate-limited exports, a public
-    `/api/health` and allowlist-only server logging
+    `/api/health` that checks the database, and allowlist-only logging
   - Settings → Download my data (ZIP of CSVs) and Delete my account
   - automated WCAG 2.2 AA checks on every page
   - installing the app to an iPhone or Android home screen
 
-  Staging and production are set up next; see `docs/OPERATIONS.md` and
-  `docs/SECURITY_REVIEW.md`.
+  Deployment on Vercel Hobby and Supabase Free: see `docs/OPERATIONS.md`.
 
 ### Money handling
 

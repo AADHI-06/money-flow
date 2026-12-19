@@ -155,28 +155,25 @@ service starts. After a paused project is restored, broadcasts are dropped
 - Money columns are `BIGINT` paise, never `numeric`, `real` or `double precision`.
 - Ledger writes go through trusted, atomic database functions only.
 - Add tests in `tests/` for every new policy and invariant. Run `npm run test:db`.
-- Never point `db push`, `db reset` or seed commands at production.
+- Never run `db reset` or seed commands against the hosted project: it is the live database.
 
 ## Applying and verifying migrations
 
 ```bash
-npm run db:push -- --target dev --dry-run   # what would be applied
-npm run db:push -- --target dev --yes       # apply (the CLI requires explicit consent)
-npm run db:types                            # regenerate src/types/database.ts (dev)
-npm run db:inspect -- --target dev          # read-only RLS / grants / functions audit
-npm run test:db:remote -- --target dev      # security tests + API checks on the real DB
+npm run db:backup                 # always first
+npm run db:push -- --dry-run      # what would be applied
+npm run db:push -- --yes          # apply (the CLI requires explicit consent)
+npm run db:types                  # regenerate src/types/database.ts
+npm run db:inspect                # read-only RLS / grants / functions audit
+npm run test:db:remote            # security tests + API checks on the real DB
 ```
 
-Every command needs `--target dev`, `staging` or `prod` and reads that
-target's env file (`.env.local`, `.env.staging.local`,
-`.env.production.local`). Before running, it checks the project's
-fingerprint against `scripts/db-targets.json`; production also needs
-`--confirm prod`, and remote tests refuse it. See `docs/OPERATIONS.md`. The connection string is
-never echoed, and special characters in the password are encoded
-automatically. The remote security tests roll back all of their changes. The
-API checks reuse two synthetic `rls-api-*@example.test` users.
-
-Or, with Docker: `npx supabase start` followed by `npx supabase db reset`.
+There is one database (ADR 0011). Every command reads `.env.local` and first
+checks the project's fingerprint against `scripts/db-project.json`. The
+connection string is never echoed, and special characters in the password
+are encoded automatically. The remote security tests roll back all of their
+changes. The API checks reuse two synthetic `rls-api-*@example.test` users.
+See `docs/OPERATIONS.md` for backups and restores.
 
 One test (`ensure_personal_workspace repairs a user created without
 provisioning`) runs only in PGlite. It disables a trigger on `auth.users`,

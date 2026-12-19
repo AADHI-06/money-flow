@@ -1,128 +1,152 @@
 # Operations runbook
 
-How Money Flow is run in staging and production (ADR 0010). Nothing here
-contains secrets: keys live in each environment's `.env.*.local` file
-(never committed) and in Vercel's environment settings.
+How Money Flow runs on free hosting (ADR 0011). Nothing here contains
+secrets: keys live in `.env.local` (never committed) and in Vercel's
+environment settings.
 
-## Environments
+## The setup
 
-| | Dev | Staging | Production |
-|---|---|---|---|
-| Supabase project | existing (Tokyo) | new, Mumbai (`ap-south-1`) | new, Mumbai, Pro plan |
-| Hosting | local `npm run dev` | Vercel preview/staging | Vercel production (`bom1`) |
-| Local env file | `.env.local` | `.env.staging.local` | `.env.production.local` |
-| Fingerprint in `scripts/db-targets.json` | `cd35bf00` | to record | to record |
-| Data | synthetic only | synthetic only | real |
+| Part | Service | Notes |
+|---|---|---|
+| App | Vercel Hobby (free) | Deploys from `main`; default `*.vercel.app` address; Functions in Tokyo (`hnd1`, `vercel.json`) |
+| Database, sign-in, realtime | Supabase Free | The one project, Tokyo (`ap-northeast-1`); fingerprint `cd35bf00` in `scripts/db-project.json` |
+| Auth email | Gmail SMTP | Confirmation and password reset; about 500 messages a day |
+| Checks | GitHub Actions (free) | `CI` on every push; `Keep database awake` daily |
 
-Pull request previews use staging, never production. Each Vercel
-environment gets only its own project's keys.
+There is one environment. `npm run dev` on your PC uses the same database
+as the live site, so treat local testing as real use.
 
-**Recording a new project's fingerprint:** run
-`node scripts/supabase-db.mjs push --target staging --dry-run`. It stops and
-prints the fingerprint (8 hex digits of a hash of the project ref; not the
-ref itself). Check in the Supabase dashboard that it's the intended
-project, then put the fingerprint in `scripts/db-targets.json` and commit.
+### Free-tier limits that matter
 
-### Auth settings (staging and production)
+| Limit | What happens | What to do |
+|---|---|---|
+| Supabase pauses after a week of little database use | The site shows errors until the project is resumed | The daily keep-alive job prevents it. If paused: Supabase dashboard → project → **Resume** (within 90 days; data is kept) |
+| No automatic database backups | Data lost with the project is gone | `npm run db:backup` before each migration and at least weekly |
+| Supabase database 500 MB, egress 5 GB a month | Service restrictions after a grace period | Currently 17 MB; check the dashboard's Usage page monthly |
+| Supabase built-in email only reaches your Supabase team | Others never get confirmation or reset email | Gmail SMTP (below) |
+| Vercel Hobby: 1M function calls, 4 CPU-hours, 100 GB transfer a month | Over the limit, the feature stops until the 30-day window resets; never billed | Far above a few users' needs |
+| Vercel Hobby keeps 1 hour of runtime logs | Older errors aren't visible | Look soon after a problem |
+| Two active free Supabase projects per organisation | A third can't start | Pause an unused project first |
 
-- Site URL and redirect URLs: the environment's own domain only.
-- Email confirmation on; custom SMTP through Resend (Q4) with the
-  domain's SPF and DKIM records.
-- Leaked-password protection on; minimum password length matches the app.
+## First deployment
+
+1. **Vercel.** Sign in with GitHub, **Add New → Project**, import the
+   repository, keep the detected Next.js settings. Under **Environment
+   Variables** add, for Production and Preview:
+
+   | Name | Value |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the `anon` public key from the same page |
+   | `SUPABASE_SERVICE_ROLE_KEY` | the `service_role` key (secret: Vercel only, never in the browser) |
+   | `NEXT_PUBLIC_APP_URL` | `https://<your-project>.vercel.app` (fill in after the first deploy shows the address, then redeploy) |
+
+   Do not add `SUPABASE_DB_URL` to Vercel; only local scripts use it.
+2. **Supabase → Authentication → URL Configuration.** Site URL: the
+   Vercel address. Redirect URLs: `https://<your-project>.vercel.app/**`
+   and `http://localhost:3000/**`. Also check, under Authentication: the
+   **Confirm signup** and **Reset password** email templates are
+   `supabase/templates/confirmation.html` and `recovery.html`, and the
+   password policy is at least 10 characters with letters and digits.
+3. **Gmail SMTP.** In your Google Account turn on 2-Step Verification,
+   then create an app password (Security → App passwords). In Supabase →
+   Authentication → Emails → SMTP Settings, enable custom SMTP:
+   host `smtp.gmail.com`, port `465`, username your Gmail address, password
+   the 16-character app password, sender name `Money Flow`, sender email
+   your Gmail address. Then Authentication → Rate Limits: emails per hour
+   `30` is plenty. Keep **Confirm email** on (Authentication → Sign In /
+   Providers → Email).
+4. **Keep-alive.** GitHub repository → Settings → Secrets and variables →
+   Actions → **Variables** → New repository variable `APP_URL` = the
+   Vercel address. Then Actions → **Keep database awake** → Run workflow,
+   and check it passes.
+5. **Smoke test** on the live address: sign up (the confirmation email
+   arrives from your Gmail), sign in, add a bank account and an expense,
+   create a Duo and copy its invitation link, open `/api/health`, and on
+   iPhone Safari use Share → **Add to Home Screen**.
 
 ## Migrations
 
-Order is always dev → staging → production, and each step needs explicit
-approval.
+Every migration first passes the PGlite DB tests in CI (`npm test`). Then,
+with approval:
 
 ```bash
-node scripts/supabase-db.mjs push --target staging --dry-run
-node scripts/supabase-db.mjs push --target staging --yes
-node scripts/test-db-remote.mjs --target staging
-node scripts/inspect-db-security.mjs --target staging
+npm run db:backup                 # always first
+npm run db:push -- --dry-run      # shows exactly what would apply
+npm run db:push -- --yes
+npm run db:types                  # regenerate src/types/database.ts
+npm run db:inspect                # RLS, grants and functions audit
+npm run test:db:remote            # rolls everything back; slow over the network
 ```
 
-Production additionally needs `--confirm prod`, and a dump first:
+Migrations are forward-only: fix a mistake with a new migration.
+
+## Backups
 
 ```bash
-node scripts/supabase-db.mjs dump --target prod --confirm prod -f <outside-repo>/prod-<date>.sql
-node scripts/supabase-db.mjs push --target prod --confirm prod --dry-run
-node scripts/supabase-db.mjs push --target prod --confirm prod --yes
-node scripts/inspect-db-security.mjs --target prod --confirm prod
+npm run db:backup
 ```
 
-Remote tests and E2E refuse production by design.
+Saves `backups/money-flow-<date>.backup` (git-ignored): every app table,
+the 28 system categories, and the auth users with their password hashes,
+taken in one consistent snapshot. It needs no Docker or `pg_dump`: the
+schema itself is rebuilt from `supabase/migrations`, so the backup holds
+data only.
 
-## Backups and restore
+The file contains everyone's financial data, emails and password hashes.
+Copy it somewhere private off this PC (for example your own cloud drive),
+and delete old copies you no longer need. Accounts deleted in the app stay
+in older backup files until those are deleted.
 
-- **Daily backups:** Supabase Pro, kept 7 days (Q2 (a)). A restore can lose
-  up to a day of changes.
-- **Before each production migration:** the dump above, stored encrypted
-  outside the repository. Record its location here: _to be filled in at
-  go-live_.
-- **Deleted accounts:** removed from the live database at once; they remain
-  in backups until those expire (up to 7 days) and in any pre-migration
-  dump until it's deleted. Settings tells users this.
+Back up before every migration, and at least once a week.
 
-### Restore drill (before go-live, then quarterly)
+### Restoring
 
-1. Create a scratch Supabase project (never restore over a live one).
-2. Restore the latest staging dump into it.
-3. Point a temporary `scratch` env file at it and run `db:inspect`.
-4. Run the reconciliation queries:
-   ```sql
-   -- every journal balances
-   select journal_id from public.ledger_entries group by journal_id
-   having sum(case when side = 'debit' then amount_paise else -amount_paise end) <> 0;
-   -- every ledger line belongs to its journal's workspace and account
-   select l.id from public.ledger_entries l
-   join public.journal_entries j on j.id = l.journal_id
-   left join public.accounts a on a.id = l.account_id
-   where l.workspace_id <> j.workspace_id
-      or (l.account_id is not null and a.workspace_id is distinct from l.workspace_id);
-   ```
-   Both must return no rows. Then compare, between the source and the
-   restore, the per-workspace counts of journals and ledger lines and the
-   sum of `account_balances.balance_paise` per workspace; they must match.
-   (Balances are a view over the ledger, so they can't drift on their own;
-   the comparison catches a partial restore.)
-5. Record the date, the time taken and the result below.
-6. Delete the scratch project, with approval.
+A restore always goes into a database that has its migrations but no users
+or workspaces yet, normally a new free Supabase project:
 
-| Date | Source | Time taken | Result |
-|---|---|---|---|
-| _not yet run_ | | | |
+1. Create the new project (pause another if you already have two active).
+2. Keep a copy of the current `.env.local`, then set its
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_DB_URL` to the new project's.
+3. `npm run db:push -- --dry-run` stops and prints the new project's
+   fingerprint. After checking in the dashboard that it is the new project,
+   put it in `scripts/db-project.json`.
+4. `npm run db:push -- --yes` creates the schema.
+5. `npm run db:restore -- backups/<file>.backup --yes` loads the data in
+   one transaction. It refuses a database that already has users or
+   workspaces, and checks that the row counts match and every journal
+   balances; if anything fails, nothing is changed.
+6. `npm run db:inspect`.
+7. Repeat steps 1–4 of **First deployment** for the new project (Vercel
+   variables, URL configuration, SMTP), and redeploy.
+
+People keep their passwords but must sign in again.
+
+### Restore drill
+
+Run one after setting up, then every few months. Do steps 1–6 into a
+scratch project, open the app against it locally, check a few balances,
+then delete the scratch project and put `.env.local` and
+`scripts/db-project.json` back.
+
+| Date | Backup | Result |
+|---|---|---|
+| _not yet run on a new project_ | | |
 
 ## Monitoring
 
-- **Health:** `GET /api/health` returns `{"status":"ok"}` (200) or
-  `"degraded"` (503) when Supabase doesn't answer within 3 seconds.
-- **Uptime:** an external monitor polls the health route every 5 minutes
-  and emails the owner on failure.
-- **Logs:** Vercel function logs. Lines are JSON from `logEvent`, carrying
-  error codes only, never user content.
-- **Errors:** Sentry (Q5), with request bodies, cookies, headers and query
-  strings stripped. _Configured at go-live._
-
-## Go-live checklist
-
-1. All CI checks green on `main`.
-2. Staging: migrations applied, remote DB tests and full E2E pass
-   (`Staging checks` workflow), restore drill done, security review open
-   items closed, CSP enforced, manual accessibility pass done, PRD MVP
-   checklist walked through.
-3. Production project created and fingerprint recorded; auth settings as
-   above; SMTP verified.
-4. Pre-migration dump, then migrations to production with approval.
-5. Vercel production environment variables set; deploy.
-6. Smoke test: health route, sign-up, sign-in, record a transaction,
-   download my data. Then delete the smoke-test account.
-7. Uptime monitor and error tracking receiving events.
+- **Health:** `GET /api/health` runs one small database query and returns
+  `{"status":"ok"}` (200) or `"degraded"` (503). It reveals nothing else.
+- **Alerts:** the daily **Keep database awake** run fails when the app or
+  the database is down, and GitHub emails the repository owner.
+- **Logs:** Vercel → project → Logs. Lines are JSON from `logEvent`,
+  carrying error codes only, never user content.
+- **Usage:** Supabase → Organization → Usage, and Vercel → Usage, monthly.
 
 ## Rollback
 
-- **App:** redeploy the previous Vercel deployment ("Promote to
-  Production"). Takes effect in about a minute.
-- **Database:** migrations are forward-only. Fix forward with a new
-  migration; restore from backup only for data loss, after approval, and
-  never over production without a fresh dump first.
+- **App:** Vercel → Deployments → the previous good deployment →
+  **Promote to Production**. Takes about a minute.
+- **Database:** fix forward with a new migration. Restore from a backup
+  only after data loss, into a new project as above.

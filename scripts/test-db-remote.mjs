@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 /**
- * Runs the database security tests against a hosted Supabase database
- * (--target dev or --target staging), plus the API-level checks. DB tests
- * roll back everything; API checks reuse fixed synthetic `@example.test`
- * users. Refuses production.
+ * Runs the database tests against the hosted Supabase database (.env.local),
+ * plus the API-level checks. DB tests roll back everything; API checks reuse
+ * fixed synthetic `@example.test` users. Run after applying a migration.
  */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { selectTarget } from "./db-target.mjs";
+import { selectProject } from "./db-project.mjs";
 
-const { rest } = selectTarget(process.argv.slice(2), { allowProd: false });
+const { rest } = selectProject(process.argv.slice(2));
 
 const vitest = fileURLToPath(
   new URL("../node_modules/vitest/vitest.mjs", import.meta.url),
