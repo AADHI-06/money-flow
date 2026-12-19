@@ -132,7 +132,7 @@ then delete the scratch project and put `.env.local` and
 
 | Date | Backup | Result |
 |---|---|---|
-| _not yet run on a new project_ | | |
+| 2026-12-19 | Test data (1,934 rows, 25 tables), restored in place into the emptied hosted project | Counts matched, every journal balanced, and a fresh backup was byte-identical. Not yet run into a new project |
 
 ## Monitoring
 

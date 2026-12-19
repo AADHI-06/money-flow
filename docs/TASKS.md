@@ -185,7 +185,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
     -   [x] Applied (2026-12-09); types regenerated (unchanged); remote DB tests and deletion E2E pass.
 -   [x] Automated accessibility checks (WCAG 2.2 AA) and fixes.
 -   [x] Docker-free backup and restore (`npm run db:backup`, `db:restore`), round-trip tested.
--   [ ] Back up the test data, remove it, and restore-test on the hosted database.
+-   [x] Test data backed up, removed, restored as a drill (byte-identical) and removed again (2026-12-19). The live database holds only the schema and the 28 system categories; `db:inspect` clean.
 -   [ ] Vercel project, environment variables, Supabase URL settings, Gmail SMTP, `APP_URL` variable (`docs/OPERATIONS.md` → First deployment).
 -   [ ] Security review items for the first Vercel build (`docs/SECURITY_REVIEW.md`).
 -   [ ] Smoke test on the live site, including iPhone home-screen install.
