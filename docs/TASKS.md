@@ -181,7 +181,7 @@ Phase 2 implemented 2026-11-25. Awaiting acceptance review. See ADR 0003.
 -   [x] Security headers, export rate limits, `/api/health`, `logEvent` logging.
 -   [x] Download my data and Delete my account (app layer, unit and E2E tests).
     -   [x] Migration `20261209150000_account_deletion` written; DB tests pass on PGlite.
-    -   [ ] Applied to dev (awaiting approval); regenerate types; remote DB tests; deletion E2E.
+    -   [x] Applied to dev (2026-12-09); types regenerated (unchanged); remote DB tests and deletion E2E pass on dev.
 -   [x] Automated accessibility checks (WCAG 2.2 AA) and fixes.
 -   [ ] Security review: dev done (`docs/SECURITY_REVIEW.md`); staging items open.
 -   [ ] Manual accessibility pass (keyboard, screen reader).
